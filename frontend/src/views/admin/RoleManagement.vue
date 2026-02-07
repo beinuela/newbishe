@@ -50,7 +50,7 @@
 import { ref, reactive, onMounted } from 'vue'
 import { Plus } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import axios from 'axios'
+import request from '../../utils/request'
 
 const roles = ref([])
 const loading = ref(false)
@@ -73,7 +73,7 @@ const rules = {
 const fetchData = async () => {
   loading.value = true
   try {
-    const res = await axios.get('/api/admin/roles/list')
+    const res = await request.get('/admin/roles/list')
     roles.value = res.data
   } catch (e) {
     console.error(e)
@@ -99,7 +99,7 @@ const handleDelete = (row) => {
   ElMessageBox.confirm(`确定要删除角色 "${row.name}" 吗？`, '警告', {
     type: 'warning'
   }).then(async () => {
-    await axios.delete(`/api/admin/roles/delete/${row.code}`)
+    await request.delete(`/admin/roles/delete/${row.code}`)
     ElMessage.success('删除成功')
     fetchData()
   })
@@ -112,10 +112,10 @@ const submitForm = async () => {
   submitLoading.value = true
   try {
     if (isEdit.value) {
-      await axios.put('/api/admin/roles/update', form)
+      await request.put('/api/admin/roles/update', form)
       ElMessage.success('修改成功')
     } else {
-      await axios.post('/api/admin/roles/create', form)
+      await request.post('/api/admin/roles/create', form)
       ElMessage.success('新增成功')
     }
     dialogVisible.value = false

@@ -6,53 +6,55 @@
 :root {
     /* ========== 颜色系统 ========== */
 
-    /* 主色调 - 渐变蓝紫 */
-    --color-primary: #667eea;
-    --color-primary-light: #818cf8;
-    --color-primary-dark: #5568d3;
+    /* 主色调 - 现代蓝/青蓝 */
+    --color-primary: #3b82f6;
+    --color-primary-light: #60a5fa;
+    --color-primary-dark: #2563eb;
 
     /* 辅助色 */
-    --color-secondary: #764ba2;
-    --color-success: #43e97b;
-    --color-warning: #fbbf24;
-    --color-danger: #f87171;
-    --color-info: #38bdf8;
+    --color-secondary: #8b5cf6;
+    --color-success: #10b981;
+    --color-warning: #f59e0b;
+    --color-danger: #ef4444;
+    --color-info: #06b6d4;
 
-    /* 中性色 */
-    --color-gray-50: #f9fafb;
-    --color-gray-100: #f3f4f6;
-    --color-gray-200: #e5e7eb;
-    --color-gray-300: #d1d5db;
-    --color-gray-400: #9ca3af;
-    --color-gray-500: #6b7280;
-    --color-gray-600: #4b5563;
-    --color-gray-700: #374151;
-    --color-gray-800: #1f2937;
-    --color-gray-900: #111827;
+    /* 中性色 - 针对浅色背景优化 */
+    --color-gray-50: #f8fafc;
+    --color-gray-100: #f1f5f9;
+    --color-gray-200: #e2e8f0;
+    --color-gray-300: #cbd5e1;
+    --color-gray-400: #94a3b8;
+    --color-gray-500: #64748b;
+    --color-gray-600: #475569;
+    --color-gray-700: #334155;
+    --color-gray-800: #1e293b;
+    --color-gray-900: #0f172a;
 
     /* 文本颜色 */
-    --text-primary: #1f2937;
-    --text-secondary: #6b7280;
-    --text-tertiary: #9ca3af;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-tertiary: #94a3b8;
     --text-inverse: #ffffff;
 
     /* ========== 渐变色 ========== */
 
-    /* 主要渐变 */
-    --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    --gradient-success: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
-    --gradient-warning: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
-    --gradient-danger: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-    --gradient-info: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    /* 主要渐变 - 更柔和、更鲜艳 */
+    --gradient-primary: linear-gradient(135deg, #3b82f6 0%, #06b6d4 100%);
+    --gradient-success: linear-gradient(135deg, #10b981 0%, #34d399 100%);
+    --gradient-warning: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+    --gradient-danger: linear-gradient(135deg, #ef4444 0%, #f87171 100%);
+    --gradient-info: linear-gradient(135deg, #06b6d4 0%, #22d3ee 100%);
 
-    /* 背景渐变 */
-    --gradient-bg-light: linear-gradient(135deg, #f5f7fa 0%, #e4e9f2 100%);
-    --gradient-bg-dark: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    /* 背景渐变 - 核心优化点 */
+    --gradient-bg-light: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #dbeafe 100%);
+    --gradient-bg-dark: radial-gradient(circle at top right, #1e293b, #0f172a);
 
-    /* Glassmorphism 背景 */
-    --glass-bg: rgba(255, 255, 255, 0.1);
-    --glass-bg-light: rgba(255, 255, 255, 0.8);
-    --glass-border: rgba(255, 255, 255, 0.2);
+    /* Glassmorphism 增强版 */
+    --glass-bg: rgba(255, 255, 255, 0.45);
+    --glass-bg-white: rgba(255, 255, 255, 0.75);
+    --glass-blur: blur(12px);
+    --glass-border: rgba(255, 255, 255, 0.3);
+    --glass-border-light: rgba(255, 255, 255, 0.5);
 
     /* ========== 间距系统 ========== */
     --spacing-xs: 4px;

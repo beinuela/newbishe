@@ -205,11 +205,11 @@ const handleLogin = async () => {
 
 /* 登录卡片 */
 .login-card {
-  width: 460px;
+  width: 480px;
   padding: 48px;
-  background: var(--glass-bg-light);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background: var(--glass-bg-white);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border-radius: var(--radius-2xl);
   border: 1px solid var(--glass-border);
   box-shadow: var(--shadow-2xl);
@@ -227,12 +227,12 @@ const handleLogin = async () => {
   width: 80px;
   height: 80px;
   margin: 0 auto var(--spacing-md);
-  background: white;
+  background: var(--gradient-primary);
   border-radius: var(--radius-xl);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--color-primary);
+  color: white;
   box-shadow: var(--shadow-primary);
   animation: pulse 2s ease-in-out infinite;
 }

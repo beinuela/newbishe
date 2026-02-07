@@ -184,79 +184,75 @@ const initLineChart = (trendData) => {
   const option = {
     tooltip: { 
       trigger: 'axis',
-      axisPointer: { type: 'cross' },
-      backgroundColor: 'rgba(255, 255, 255, 0.95)',
-      borderColor: '#e5e7eb',
+      axisPointer: { type: 'line', lineStyle: { color: '#3b82f6', width: 2, type: 'dashed' } },
+      backgroundColor: 'rgba(255, 255, 255, 0.9)',
+      borderColor: 'var(--glass-border)',
       borderWidth: 1,
-      padding: 12,
-      textStyle: { color: '#333' }
+      padding: [10, 15],
+      textStyle: { color: '#1e293b', fontSize: 13 },
+      extraCssText: 'backdrop-filter: blur(8px); box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);'
     },
     legend: { 
       data: ['申请数量', '完成数量'],
-      top: 10,
-      left: 'center',
-      textStyle: { color: '#6b7280' }
+      top: 0,
+      right: 20,
+      icon: 'circle',
+      textStyle: { color: '#64748b', fontWeight: 600 }
     },
     grid: { 
-      left: '3%', 
+      left: '2%', 
       right: '4%', 
-      bottom: '8%', 
-      top: '18%',
+      bottom: '5%', 
+      top: '15%',
       containLabel: true 
     },
     xAxis: {
       type: 'category',
       data: dates,
-      axisLine: { lineStyle: { color: '#e5e7eb' } },
-      axisLabel: { color: '#6b7280' },
+      axisLine: { lineStyle: { color: '#e2e8f0' } },
+      axisLabel: { color: '#94a3b8', fontSize: 12, margin: 15 },
       axisTick: { show: false }
     },
     yAxis: { 
       type: 'value',
       axisLine: { show: false },
-      axisLabel: { color: '#6b7280' },
-      splitLine: { lineStyle: { color: '#f3f4f6', type: 'dashed' } }
+      axisLabel: { color: '#94a3b8' },
+      splitLine: { lineStyle: { color: '#f1f5f9', type: 'dashed' } }
     },
     series: [
       {
         name: '申请数量',
         type: 'line',
-        smooth: true,
+        smooth: 0.4,
         data: requestCounts,
         areaStyle: {
-          color: {
-            type: 'linear',
-            x: 0, y: 0, x2: 0, y2: 1,
-            colorStops: [
-              { offset: 0, color: 'rgba(102, 126, 234, 0.3)' },
-              { offset: 1, color: 'rgba(102, 126, 234, 0.05)' }
-            ]
-          }
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+            { offset: 0, color: 'rgba(59, 130, 246, 0.4)' },
+            { offset: 1, color: 'rgba(59, 130, 246, 0)' }
+          ])
         },
-        lineStyle: { width: 3, color: '#667eea' },
-        itemStyle: { color: '#667eea', borderWidth: 2, borderColor: '#fff' },
+        lineStyle: { width: 4, color: '#3b82f6' },
+        itemStyle: { color: '#3b82f6', borderWidth: 3, borderColor: '#fff' },
         symbol: 'circle',
-        symbolSize: 8
+        symbolSize: 10,
+        emphasis: { scale: 1.2 }
       },
       {
         name: '完成数量',
         type: 'line',
-        smooth: true,
+        smooth: 0.4,
         data: completedCounts,
         areaStyle: {
-          color: {
-            type: 'linear',
-            x: 0, y: 0, x2: 0, y2: 1,
-            colorStops: [
-              { offset: 0, color: 'rgba(67, 233, 123, 0.3)' },
-              { offset: 1, color: 'rgba(67, 233, 123, 0.05)' }
-            ]
-          }
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+            { offset: 0, color: 'rgba(16, 185, 129, 0.4)' },
+            { offset: 1, color: 'rgba(16, 185, 129, 0)' }
+          ])
         },
-        lineStyle: { width: 3, color: '#43e97b' },
-        itemStyle: { color: '#43e97b', borderWidth: 2, borderColor: '#fff' },
+        lineStyle: { width: 4, color: '#10b981' },
+        itemStyle: { color: '#10b981', borderWidth: 3, borderColor: '#fff' },
         symbol: 'circle',
-        symbolSize: 8
+        symbolSize: 10,
+        emphasis: { scale: 1.2 }
       }
     ]
   }
@@ -334,32 +330,31 @@ const initPieChart = (data) => {
 }
 
 .stat-card {
-  background: white;
-  border-radius: var(--radius-xl);
+  background: var(--glass-bg-white);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-radius: var(--radius-2xl);
   padding: var(--spacing-lg);
   display: flex;
   align-items: center;
   gap: var(--spacing-md);
-  box-shadow: var(--shadow-md);
-  border: 1px solid var(--color-gray-200);
+  box-shadow: var(--shadow-glass);
+  border: 1px solid var(--glass-border);
   position: relative;
   overflow: hidden;
   animation: fadeInUp var(--duration-normal) var(--ease-out) backwards;
+  transition: all var(--duration-normal);
 }
 
-.stat-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 4px;
-  background: var(--gradient-primary);
+.stat-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+  border-color: var(--glass-border-light);
 }
 
 .stat-icon {
-  width: 64px;
-  height: 64px;
+  width: 56px;
+  height: 56px;
   border-radius: var(--radius-xl);
   display: flex;
   align-items: center;
@@ -375,37 +370,38 @@ const initPieChart = (data) => {
 
 .stat-value {
   font-size: var(--font-size-3xl);
-  font-weight: var(--font-weight-bold);
+  font-weight: 800;
   color: var(--text-primary);
   line-height: 1.2;
-  margin-bottom: 4px;
+  margin-bottom: 2px;
 }
 
 .stat-label {
   font-size: var(--font-size-sm);
   color: var(--text-secondary);
-  font-weight: var(--font-weight-medium);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
 .stat-trend {
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  padding: 4px 8px;
-  border-radius: var(--radius-md);
-  background: var(--color-gray-100);
+  font-size: 12px;
+  font-weight: var(--font-weight-bold);
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
 }
 
 .stat-trend.trend-up {
-  color: var(--color-success);
-  background: rgba(67, 233, 123, 0.1);
+  color: #059669;
+  background: rgba(16, 185, 129, 0.1);
 }
 
 .stat-trend.trend-down {
-  color: var(--color-danger);
-  background: rgba(248, 113, 113, 0.1);
+  color: #dc2626;
+  background: rgba(239, 68, 68, 0.1);
 }
 
 /* 图表区域 */
@@ -415,23 +411,26 @@ const initPieChart = (data) => {
 
 /* Glassmorphism 卡片 */
 .glass-card {
-  background: white;
-  border-radius: var(--radius-xl);
-  padding: var(--spacing-lg);
-  box-shadow: var(--shadow-md);
-  border: 1px solid var(--color-gray-200);
+  background: var(--glass-bg-white);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-radius: var(--radius-2xl);
+  padding: var(--spacing-xl);
+  box-shadow: var(--shadow-glass);
+  border: 1px solid var(--glass-border);
   animation: fadeInUp var(--duration-normal) var(--ease-out) backwards;
 }
 
 .card-header {
-  margin-bottom: var(--spacing-md);
-  padding-bottom: var(--spacing-md);
-  border-bottom: 2px solid var(--color-gray-100);
+  margin-bottom: var(--spacing-lg);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .card-header h3 {
   font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-semibold);
+  font-weight: 700;
   color: var(--text-primary);
   display: flex;
   align-items: center;
@@ -439,7 +438,7 @@ const initPieChart = (data) => {
 }
 
 .chart-container {
-  height: 320px;
+  height: 340px;
 }
 
 /* 活动列表 */
@@ -458,21 +457,29 @@ const initPieChart = (data) => {
   align-items: center;
   gap: var(--spacing-md);
   padding: var(--spacing-md);
-  background: var(--color-gray-50);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--color-gray-200);
+  background: rgba(255, 255, 255, 0.4);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--glass-border);
   animation: fadeInUp var(--duration-normal) var(--ease-out) backwards;
+  transition: all var(--duration-normal);
+}
+
+.activity-item:hover {
+  background: rgba(255, 255, 255, 0.7);
+  transform: translateX(5px);
+  border-color: var(--color-primary-light);
 }
 
 .activity-icon {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: var(--radius-lg);
   display: flex;
   align-items: center;
   justify-content: center;
   color: white;
   flex-shrink: 0;
+  box-shadow: var(--shadow-sm);
 }
 
 .activity-icon.activity-request {
@@ -498,12 +505,12 @@ const initPieChart = (data) => {
 .activity-title {
   font-size: var(--font-size-sm);
   color: var(--text-primary);
-  font-weight: var(--font-weight-medium);
-  margin-bottom: 4px;
+  font-weight: 600;
+  margin-bottom: 2px;
 }
 
 .activity-time {
-  font-size: 12px;
+  font-size: 11px;
   color: var(--text-tertiary);
 }
 
