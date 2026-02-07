@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bishe.emergency.mapper.SysUserMapper">
+    
+    <!-- 显式定义结果映射，确保列名到字段名的正确映射 -->
+    <resultMap id="SysUserResultMap" type="com.bishe.emergency.domain.entity.SysUser">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="passwordHash" column="password_hash"/>
+        <result property="realName" column="real_name"/>
+        <result property="phone" column="phone"/>
+        <result property="status" column="status"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="updatedAt" column="updated_at"/>
+    </resultMap>
+    
+    <select id="findByUsername" resultMap="SysUserResultMap">
+        SELECT * FROM sys_user WHERE username = #{username}
+    </select>
+    
+    <select id="findById" resultMap="SysUserResultMap">
+        SELECT * FROM sys_user WHERE id = #{id}
+    </select>
+    
+    <select id="findRoleCodesByUserId" resultType="java.lang.String">
+        SELECT r.code 
+        FROM sys_role r
+        JOIN sys_user_role ur ON ur.role_id = r.id
+        WHERE ur.user_id = #{userId}
+    </select>
+    
+    <select id="findAll" resultMap="SysUserResultMap">
+        SELECT * FROM sys_user ORDER BY created_at DESC
+    </select>
+    
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_user(username, password_hash, real_name, phone, status)
+        VALUES(#{username}, #{passwordHash}, #{realName}, #{phone}, #{status})
+    </insert>
+    
+    <update id="updateStatus">
+        UPDATE sys_user SET status = #{status} WHERE id = #{id}
+    </update>
+    
+    <update id="updatePassword">
+        UPDATE sys_user SET password_hash = #{passwordHash}, updated_at = NOW() WHERE id = #{id}
+    </update>
+
+    <update id="update">
+        UPDATE sys_user 
+        <set>
+            <if test="realName != null">real_name = #{realName},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="status != null">status = #{status},</if>
+            updated_at = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM sys_user WHERE id = #{id}
+    </delete>
+
+    <insert id="insertUserRole">
+        INSERT INTO sys_user_role(user_id, role_id) VALUES(#{userId}, #{roleId})
+    </insert>
+
+    <delete id="deleteUserRolesByUserId">
+        DELETE FROM sys_user_role WHERE user_id = #{userId}
+    </delete>
+    
+</mapper>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bishe.emergency.mapper.AllocationMapper">
+    
+    <select id="findById" resultType="com.bishe.emergency.domain.entity.Allocation">
+        SELECT * FROM allocation WHERE id = #{id}
+    </select>
+    
+    <select id="findByRequestId" resultType="com.bishe.emergency.domain.entity.Allocation">
+        SELECT * FROM allocation WHERE request_id = #{requestId} ORDER BY created_at DESC LIMIT 1
+    </select>
+    
+    <select id="findActiveByRequestId" resultType="com.bishe.emergency.domain.entity.Allocation">
+        SELECT * FROM allocation 
+        WHERE request_id = #{requestId} AND status IN ('PLANNED', 'CONFIRMED')
+        ORDER BY created_at DESC LIMIT 1
+    </select>
+    
+    <select id="findVOByRequestId" resultType="com.bishe.emergency.domain.vo.AllocationVO">
+        SELECT id, request_id, status, total_distance_km, created_at, confirmed_at
+        FROM allocation
+        WHERE request_id = #{requestId} AND status IN ('PLANNED', 'CONFIRMED')
+        ORDER BY created_at DESC LIMIT 1
+    </select>
+    
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO allocation(request_id, status, total_distance_km)
+        VALUES(#{requestId}, #{status}, #{totalDistanceKm})
+    </insert>
+    
+    <update id="updateStatus">
+        UPDATE allocation SET status = #{status}, 
+        confirmed_at = CASE WHEN #{status} = 'CONFIRMED' THEN NOW() ELSE confirmed_at END
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateTotalDistanceKm">
+        UPDATE allocation SET total_distance_km = #{totalDistanceKm} WHERE id = #{id}
+    </update>
+    
+    <select id="findItemsByAllocationId" resultType="com.bishe.emergency.domain.entity.AllocationItem">
+        SELECT * FROM allocation_item WHERE allocation_id = #{allocationId}
+    </select>
+    
+    <insert id="insertItem" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO allocation_item(allocation_id, request_item_id, warehouse_id, item_batch_id, qty_allocated)
+        VALUES(#{allocationId}, #{requestItemId}, #{warehouseId}, #{itemBatchId}, #{qtyAllocated})
+    </insert>
+    
+    <delete id="deleteItemsByAllocationId">
+        DELETE FROM allocation_item WHERE allocation_id = #{allocationId}
+    </delete>
+    
+</mapper>

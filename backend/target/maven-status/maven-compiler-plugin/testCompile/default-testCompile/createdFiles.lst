@@ -1,0 +1,10 @@
+com\bishe\emergency\integration\RequestFlowIntegrationTest.class
+com\bishe\emergency\ConcurrencyTest$StockReserver.class
+com\bishe\emergency\integration\MultiWarehouseDeliveryIntegrationTest.class
+com\bishe\emergency\PasswordEncoderTest.class
+com\bishe\emergency\CourierRecommendTest.class
+com\bishe\emergency\PasswordTest.class
+com\bishe\emergency\CourierRecommendTest$CourierScorer.class
+com\bishe\emergency\StatisticsValidationTest.class
+com\bishe\emergency\AllocationAlgorithmTest.class
+com\bishe\emergency\ConcurrencyTest.class

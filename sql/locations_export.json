@@ -1,0 +1,62 @@
+[
+  {
+    "id": 1,
+    "name": "中心应急仓库",
+    "latitude": 34.8115,
+    "longitude": 113.5098
+  },
+  {
+    "id": 2,
+    "name": "第一教学楼",
+    "latitude": 34.813,
+    "longitude": 113.512
+  },
+  {
+    "id": 3,
+    "name": "1号宿舍楼",
+    "latitude": 34.8182,
+    "longitude": 113.5148
+  },
+  {
+    "id": 4,
+    "name": "逸夫图书馆",
+    "latitude": 34.8142,
+    "longitude": 113.5098
+  },
+  {
+    "id": 5,
+    "name": "清苑餐厅",
+    "latitude": 34.8145,
+    "longitude": 113.5142
+  },
+  {
+    "id": 6,
+    "name": "莘苑餐厅",
+    "latitude": 34.818,
+    "longitude": 113.5055
+  },
+  {
+    "id": 7,
+    "name": "体育馆",
+    "latitude": 34.8125,
+    "longitude": 113.513
+  },
+  {
+    "id": 8,
+    "name": "经济与管理学院",
+    "latitude": 34.8142,
+    "longitude": 113.511
+  },
+  {
+    "id": 9,
+    "name": "2号宿舍楼",
+    "latitude": 34.8182,
+    "longitude": 113.5135
+  },
+  {
+    "id": 10,
+    "name": "3号宿舍楼",
+    "latitude": 34.8168,
+    "longitude": 113.5055
+  }
+]

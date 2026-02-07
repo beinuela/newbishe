@@ -1,0 +1,91 @@
+package com.bishe.emergency.service.impl;
+
+import com.bishe.emergency.domain.dto.WarehouseDTO;
+import com.bishe.emergency.domain.entity.Location;
+import com.bishe.emergency.domain.entity.Warehouse;
+import com.bishe.emergency.mapper.WarehouseMapper;
+import com.bishe.emergency.service.WarehouseService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+/**
+ * 仓库管理服务实现
+ */
+@Service
+@RequiredArgsConstructor
+public class WarehouseServiceImpl implements WarehouseService {
+
+    private final WarehouseMapper warehouseMapper;
+
+    @Override
+    public List<Warehouse> getAllWarehouses() {
+        return warehouseMapper.findAll();
+    }
+
+    @Override
+    public Warehouse getWarehouseById(Long id) {
+        return warehouseMapper.findById(id);
+    }
+
+    @Override
+    @Transactional
+    public void saveWarehouse(WarehouseDTO dto) {
+        Location location;
+        if (dto.getLocationId() != null) {
+            location = warehouseMapper.findLocationById(dto.getLocationId());
+            location.setAddress(dto.getAddress());
+            location.setLatitude(dto.getLatitude());
+            location.setLongitude(dto.getLongitude());
+            warehouseMapper.updateLocation(location);
+        } else {
+            location = new Location();
+            location.setName(dto.getName() + "校内地址");
+            location.setType("WAREHOUSE");
+            location.setAddress(dto.getAddress());
+            location.setLatitude(dto.getLatitude());
+            location.setLongitude(dto.getLongitude());
+            warehouseMapper.insertLocation(location);
+        }
+
+        Warehouse warehouse = new Warehouse();
+        warehouse.setId(dto.getId());
+        warehouse.setName(dto.getName());
+        warehouse.setLocationId(location.getId());
+        warehouse.setContactName(dto.getContactName());
+        warehouse.setContactPhone(dto.getContactPhone());
+        warehouse.setStatus(dto.getStatus() != null ? dto.getStatus() : 1);
+
+        if (warehouse.getId() != null) {
+            warehouseMapper.update(warehouse);
+        } else {
+            warehouseMapper.insert(warehouse);
+        }
+    }
+
+    @Override
+    public void deleteWarehouse(Long id) {
+        warehouseMapper.deleteById(id);
+    }
+
+    @Override
+    public List<Location> getAllLocations() {
+        return warehouseMapper.findAllLocations();
+    }
+
+    @Override
+    public void saveLocation(Location location) {
+        if (location.getId() != null) {
+            warehouseMapper.updateLocation(location);
+        } else {
+            warehouseMapper.insertLocation(location);
+        }
+    }
+
+    @Override
+    public void deleteLocation(Long id) {
+        warehouseMapper.deleteLocationById(id);
+    }
+}

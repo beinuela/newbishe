@@ -1,0 +1,65 @@
+package com.bishe.emergency.service.impl;
+
+import com.bishe.emergency.domain.entity.Item;
+import com.bishe.emergency.domain.entity.ItemCategory;
+import com.bishe.emergency.domain.vo.ItemVO;
+import com.bishe.emergency.mapper.ItemMapper;
+import com.bishe.emergency.service.ItemService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+/**
+ * 物资管理服务实现
+ */
+@Service
+@RequiredArgsConstructor
+public class ItemServiceImpl implements ItemService {
+
+    private final ItemMapper itemMapper;
+
+    @Override
+    public List<ItemVO> listItems(Long categoryId, String keyword) {
+        return itemMapper.findAll(categoryId, keyword);
+    }
+
+    @Override
+    public Item getItemById(Long id) {
+        return itemMapper.findById(id);
+    }
+
+    @Override
+    public void saveItem(Item item) {
+        if (item.getId() != null) {
+            itemMapper.update(item);
+        } else {
+            item.setStatus(1);
+            itemMapper.insert(item);
+        }
+    }
+
+    @Override
+    public void deleteItem(Long id) {
+        itemMapper.deleteById(id);
+    }
+
+    @Override
+    public List<ItemCategory> getAllCategories() {
+        return itemMapper.findAllCategories();
+    }
+
+    @Override
+    public void saveCategory(ItemCategory category) {
+        if (category.getId() != null) {
+            itemMapper.updateCategory(category);
+        } else {
+            itemMapper.insertCategory(category);
+        }
+    }
+
+    @Override
+    public void deleteCategory(Long id) {
+        itemMapper.deleteCategoryById(id);
+    }
+}
