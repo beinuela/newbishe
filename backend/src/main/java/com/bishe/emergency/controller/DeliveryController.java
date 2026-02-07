@@ -4,6 +4,7 @@ import com.bishe.emergency.common.BizException;
 import com.bishe.emergency.common.ErrorCode;
 import com.bishe.emergency.common.Result;
 import com.bishe.emergency.common.annotation.Log;
+import com.bishe.emergency.domain.dto.DeliveryCreateDTO;
 import com.bishe.emergency.domain.entity.SysUser;
 import com.bishe.emergency.domain.vo.CourierRecommendVO;
 import com.bishe.emergency.domain.vo.DeliveryTaskVO;
@@ -15,12 +16,13 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 /**
- * 配送控制器
+ * 配送相关接口
  */
 @Slf4j
 @RestController
@@ -35,8 +37,14 @@ public class DeliveryController {
     @Log("创建配送任务")
     @PostMapping
     @PreAuthorize("hasRole('WAREHOUSE')")
-    public Result<Long> create(@RequestParam Long requestId) {
-        Long taskId = deliveryService.createFromRequest(requestId);
+    public Result<Long> create(
+            @RequestParam(value = "requestId", required = false) Long requestId,
+            @RequestBody(required = false) @Validated DeliveryCreateDTO body) {
+        Long rid = requestId != null ? requestId : (body != null ? body.getRequestId() : null);
+        if (rid == null) {
+            throw new BizException(ErrorCode.BIZ_4004, "requestId is required");
+        }
+        Long taskId = deliveryService.createFromRequest(rid);
         return Result.success(taskId);
     }
 
@@ -63,7 +71,7 @@ public class DeliveryController {
     public Result<List<DeliveryTaskVO>> list(@RequestParam(required = false) String status,
             @AuthenticationPrincipal UserDetails userDetails) {
         SysUser user = userMapper.findByUsername(userDetails.getUsername());
-        // 配送员只看自己的任务
+        // 配送员只能查看自己的任务
         Long courierId = null;
         if (userDetails.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals("ROLE_COURIER"))) {
@@ -88,7 +96,7 @@ public class DeliveryController {
         String username = userDetails.getUsername();
         SysUser user = userMapper.findByUsername(username);
         if (user == null) {
-            log.error("开始配送失败：当前用户 {} 不存在于数据库中", username);
+            log.error("开始配送失败：当前用户 {} 不存在", username);
             throw new BizException(ErrorCode.BIZ_4005, "当前用户不存在");
         }
         deliveryService.start(id, user.getId());
@@ -117,7 +125,7 @@ public class DeliveryController {
     }
 
     /**
-     * 通过需求单ID进行签收（从"我的需求"页面调用）
+     * 根据需求单ID签收（从“我的需求”页面调用）
      */
     @Log("签收配送(按需求单)")
     @PostMapping("/by-request/{requestId}/sign")

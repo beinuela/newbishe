@@ -16,6 +16,15 @@
         <if test="operation != null and operation != ''">
             AND operation LIKE CONCAT('%', #{operation}, '%')
         </if>
+        <if test="status != null">
+            AND status = #{status}
+        </if>
+        <if test="startTime != null and startTime != ''">
+            AND created_at &gt;= #{startTime}
+        </if>
+        <if test="endTime != null and endTime != ''">
+            AND created_at &lt;= #{endTime}
+        </if>
         ORDER BY created_at DESC
     </select>
     
