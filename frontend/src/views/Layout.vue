@@ -200,7 +200,7 @@ import {
   DataAnalysis, Setting, User, SwitchButton, Expand, Fold 
 } from '@element-plus/icons-vue'
 import { getNotifications, getUnreadCount, markAsRead, markAllAsRead } from '../api/notification'
-import axios from 'axios'
+import request from '../utils/request'
 
 const route = useRoute()
 const router = useRouter()
@@ -268,11 +268,10 @@ onMounted(async () => {
   }
 
   try {
-    const res = await axios.get('/api/admin/roles/list')
+    const res = await request.get('/admin/roles/list')
     const mapping = {}
-    // Result对象的数据在res.data.data中
-    if (res.data && res.data.data && Array.isArray(res.data.data)) {
-      res.data.data.forEach(r => {
+    if (res.data && Array.isArray(res.data)) {
+      res.data.forEach(r => {
         mapping[r.code] = r.name
       })
     }

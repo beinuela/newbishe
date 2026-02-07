@@ -72,7 +72,7 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
 import { Search } from '@element-plus/icons-vue'
-import axios from 'axios'
+import request from '../../utils/request'
 import dayjs from 'dayjs'
 
 const logs = ref([])
@@ -88,8 +88,8 @@ const queryParams = reactive({
 const fetchData = async () => {
   loading.value = true
   try {
-    const res = await axios.get('/api/admin/logs/list', { params: queryParams })
-    logs.value = res.data
+    const res = await request.get('/admin/logs/list', { params: queryParams })
+    logs.value = res.data?.list || []
   } catch (e) {
     console.error(e)
   } finally {

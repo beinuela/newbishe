@@ -145,7 +145,7 @@ import {
   Plus, Search, Refresh, Loading, DocumentDelete, Calendar, User, Document, Upload, View,
   Clock, SuccessFilled, CircleClose, Select, CircleCheck
 } from '@element-plus/icons-vue'
-import request from '@/utils/request'
+import request from '../../utils/request'
 
 const router = useRouter()
 const loading = ref(false)

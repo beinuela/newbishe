@@ -112,10 +112,10 @@ const submitForm = async () => {
   submitLoading.value = true
   try {
     if (isEdit.value) {
-      await request.put('/api/admin/roles/update', form)
+      await request.put('/admin/roles/update', form)
       ElMessage.success('修改成功')
     } else {
-      await request.post('/api/admin/roles/create', form)
+      await request.post('/admin/roles/create', form)
       ElMessage.success('新增成功')
     }
     dialogVisible.value = false
