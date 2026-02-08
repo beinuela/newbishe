@@ -5,27 +5,26 @@ import com.bishe.emergency.domain.vo.JobExecutionStatVO;
 import java.util.List;
 
 /**
- * 预警服务接口
+ * 棰勮鏈嶅姟鎺ュ彛
  */
 public interface WarningService {
 
     /**
-     * 检测低库存预警
+     * 妫€娴嬩綆搴撳瓨棰勮
      */
     JobExecutionStatVO detectLowStock();
 
     /**
-     * 检测临期预警
-     */
+     * 妫€娴嬩复鏈熼璀?     */
     JobExecutionStatVO detectExpiring();
 
     /**
-     * 获取预警列表
+     * 鑾峰彇棰勮鍒楄〃
      */
     List<WarningVO> list(String status, String type);
 
     /**
-     * 处理预警
+     * 澶勭悊棰勮
      */
     void resolve(Long warningId, Long operatorId);
 }

@@ -1,16 +1,22 @@
 package com.bishe.emergency.domain.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+
 import javax.validation.constraints.NotBlank;
 
 /**
- * 登录DTO
+ * Login DTO.
  */
 @Data
+@Schema(description = "LoginDTO")
 public class LoginDTO {
-    @NotBlank(message = "用户名不能为空")
+
+    @Schema(description = "Username")
+    @NotBlank(message = "username cannot be blank")
     private String username;
 
-    @NotBlank(message = "密码不能为空")
+    @Schema(description = "Password")
+    @NotBlank(message = "password cannot be blank")
     private String password;
 }

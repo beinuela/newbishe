@@ -6,7 +6,7 @@ import com.bishe.emergency.domain.vo.StockVO;
 import java.util.List;
 
 /**
- * 库存服务接口
+ * 搴撳瓨鏈嶅姟鎺ュ彛
  */
 public interface StockService {
 
@@ -15,18 +15,18 @@ public interface StockService {
     List<StockVO> listStock(Long warehouseId, Long itemId);
 
     /**
-     * 释放预占库存
+     * 閲婃斁棰勫崰搴撳瓨
      * 
-     * @param requestId  需求单ID
-     * @param operatorId 操作人
+     * @param requestId  闇€姹傚崟ID
+     * @param operatorId 鎿嶄綔浜?
      */
     void release(Long requestId, Long operatorId);
 
     /**
-     * 出库（按需求单批量）
+     * 鍑哄簱锛堟寜闇€姹傚崟鎵归噺锛?
      * 
-     * @param dto        出库DTO
-     * @param operatorId 操作人
+     * @param dto        鍑哄簱DTO
+     * @param operatorId 鎿嶄綔浜?
      */
     void outbound(StockOutboundDTO dto, Long operatorId);
 }

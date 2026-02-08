@@ -4,17 +4,17 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * 物资实体
+ * 鐗╄祫瀹炰綋
  */
 @Data
 public class Item {
     private Long id;
     private Long categoryId;
     private String name;
-    private String unit; // 单位：瓶/箱/个...
-    private String spec; // 规格
-    private Integer safetyStock; // 安全库存
+    private String unit; // 鍗曚綅锛氱摱/绠?涓?..
+    private String spec; // 瑙勬牸
+    private Integer safetyStock; // 瀹夊叏搴撳瓨
     private String remark;
-    private Integer status; // 1启用 0禁用
+    private Integer status; // 1鍚敤 0绂佺敤
     private LocalDateTime createdAt;
 }

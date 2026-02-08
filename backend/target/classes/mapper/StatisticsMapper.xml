@@ -2,7 +2,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.bishe.emergency.mapper.StatisticsMapper">
     
-    <!-- 查询配送耗时列表（分钟） -->
+    <!-- 鏌ヨ閰嶉€佽€楁椂鍒楄〃锛堝垎閽燂級 -->
     <select id="findDeliveryDurations" resultType="java.lang.Integer">
         SELECT TIMESTAMPDIFF(MINUTE, started_at, finished_at) AS duration
         FROM delivery_task
@@ -18,7 +18,7 @@
         ORDER BY duration ASC
     </select>
     
-    <!-- 统计临期批次出库数量（最近N天） -->
+    <!-- 缁熻涓存湡鎵规鍑哄簱鏁伴噺锛堟渶杩慛澶╋級 -->
     <select id="sumExpiringOutQty" resultType="java.lang.Integer">
         SELECT COALESCE(SUM(t.qty), 0)
         FROM stock_txn t
@@ -29,7 +29,7 @@
           AND b.expire_date &lt;= DATE_ADD(NOW(), INTERVAL 30 DAY)
     </select>
     
-    <!-- 统计总出库数量（最近N天） -->
+    <!-- 缁熻鎬诲嚭搴撴暟閲忥紙鏈€杩慛澶╋級 -->
     <select id="sumTotalOutQty" resultType="java.lang.Integer">
         SELECT COALESCE(SUM(qty), 0)
         FROM stock_txn
@@ -37,7 +37,7 @@
           AND created_at >= DATE_SUB(NOW(), INTERVAL #{days} DAY)
     </select>
     
-    <!-- 统计当前临期批次数量 -->
+    <!-- 缁熻褰撳墠涓存湡鎵规鏁伴噺 -->
     <select id="countExpiringBatches" resultType="java.lang.Integer">
         SELECT COUNT(DISTINCT b.id)
         FROM item_batch b
@@ -47,7 +47,7 @@
           AND s.qty_available > 0
     </select>
     
-    <!-- 统计某配送员待处理任务数 -->
+    <!-- 缁熻鏌愰厤閫佸憳寰呭鐞嗕换鍔℃暟 -->
     <select id="countPendingTasks" resultType="java.lang.Integer">
         SELECT COUNT(*)
         FROM delivery_task
@@ -55,7 +55,7 @@
           AND status IN ('ASSIGNED', 'STARTED')
     </select>
     
-    <!-- 统计物资需求量（按 item_id 分组） -->
+    <!-- 缁熻鐗╄祫闇€姹傞噺锛堟寜 item_id 鍒嗙粍锛?-->
     <select id="sumRequestQtyByItem" resultType="java.util.Map">
         SELECT ri.item_id AS itemId, SUM(ri.qty_requested) AS totalQty
         FROM request_item ri
@@ -70,7 +70,7 @@
         GROUP BY ri.item_id
     </select>
     
-    <!-- 满足率统计 -->
+    <!-- 婊¤冻鐜囩粺璁?-->
     <select id="findFulfillmentStats" resultType="java.util.HashMap">
         SELECT 
             SUM(ri.qty_requested) AS totalRequested,
@@ -88,7 +88,7 @@
         </if>
     </select>
     
-    <!-- 库存风险数据 -->
+    <!-- 搴撳瓨椋庨櫓鏁版嵁 -->
     <select id="findStockRiskData" resultType="java.util.HashMap">
         SELECT 
             i.id AS itemId,
@@ -110,7 +110,7 @@
         ORDER BY i.name
     </select>
     
-    <!-- 物资消耗TOP -->
+    <!-- 鐗╄祫娑堣€桾OP -->
     <select id="findItemConsumptionTop" resultType="java.util.HashMap">
         SELECT 
             i.id AS itemId,
@@ -133,7 +133,7 @@
         LIMIT #{limit}
     </select>
     
-    <!-- 算法对比统计 -->
+    <!-- 绠楁硶瀵规瘮缁熻 -->
     <select id="findAlgoCompareStats" resultType="java.util.HashMap">
         SELECT 
             algo_type AS algoType,
@@ -154,7 +154,7 @@
         ORDER BY avgFulfillmentRate DESC
     </select>
     
-    <!-- 每日趋势统计 -->
+    <!-- 姣忔棩瓒嬪娍缁熻 -->
     <select id="findDailyTrend" resultType="java.util.HashMap">
         SELECT 
             DATE(created_at) AS date,
@@ -166,7 +166,7 @@
         ORDER BY date ASC
     </select>
     
-    <!-- 物资分类分布统计 -->
+    <!-- 鐗╄祫鍒嗙被鍒嗗竷缁熻 -->
     <select id="findCategoryDistribution" resultType="java.util.HashMap">
         SELECT 
             c.name AS name,

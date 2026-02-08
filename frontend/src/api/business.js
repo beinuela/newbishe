@@ -31,16 +31,16 @@ export function auditRequest(id, data) {
 }
 
 // 库存相关
-export function getStockList(warehouseId, itemId) {
-    return request.get('/stock/list', { params: { warehouseId, itemId } })
+export function getStockList(warehouseId, itemId, pageNum = 1, pageSize = 10) {
+    return request.get('/stock/list', { params: { warehouseId, itemId, pageNum, pageSize } })
 }
 
 export function inboundStock(data) {
     return request.post('/stock/inbound', data)
 }
 
-export function getItems(categoryId, keyword) {
-    return request.get('/stock/items', { params: { categoryId, keyword } })
+export function getItems(categoryId, keyword, pageNum = 1, pageSize = 50) {
+    return request.get('/stock/items', { params: { categoryId, keyword, pageNum, pageSize } })
 }
 
 export function getRequesterLocations() {

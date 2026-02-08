@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * 用户详情服务实现
+ * 鐢ㄦ埛璇︽儏鏈嶅姟瀹炵幇
  */
 @Slf4j
 @Service
@@ -27,24 +27,24 @@ public class CustomUserDetailsService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        log.info("==== 开始加载用户: {} ====", username);
+        log.info("==== 寮€濮嬪姞杞界敤鎴? {} ====", username);
 
         SysUser user = userMapper.findByUsername(username);
-        log.info("查询结果 - 用户对象: {}", user);
+        log.info("鏌ヨ缁撴灉 - 鐢ㄦ埛瀵硅薄: {}", user);
 
         if (user == null) {
-            log.warn("用户不存在: {}", username);
-            throw new UsernameNotFoundException("用户不存在: " + username);
+            log.warn("鐢ㄦ埛涓嶅瓨鍦? {}", username);
+            throw new UsernameNotFoundException("鐢ㄦ埛涓嶅瓨鍦? " + username);
         }
 
-        log.info("用户ID: {}, 用户名: {}, 密码哈希: {}", user.getId(), user.getUsername(), user.getPasswordHash());
-        log.info("用户状态: {}", user.getStatus());
+        log.info("鐢ㄦ埛ID: {}, 鐢ㄦ埛鍚? {}, 瀵嗙爜鍝堝笇: {}", user.getId(), user.getUsername(), user.getPasswordHash());
+        log.info("鐢ㄦ埛鐘舵€? {}", user.getStatus());
 
-        // 查询用户角色
+        // 鏌ヨ鐢ㄦ埛瑙掕壊
         List<String> roles = userMapper.findRoleCodesByUserId(user.getId());
-        log.info("用户角色: {}", roles);
+        log.info("鐢ㄦ埛瑙掕壊: {}", roles);
 
-        // 转换为GrantedAuthority，添加ROLE_前缀
+        // 杞崲涓篏rantedAuthority锛屾坊鍔燫OLE_鍓嶇紑
         List<GrantedAuthority> authorities = roles.stream()
                 .map(role -> new SimpleGrantedAuthority("ROLE_" + role))
                 .collect(Collectors.toList());

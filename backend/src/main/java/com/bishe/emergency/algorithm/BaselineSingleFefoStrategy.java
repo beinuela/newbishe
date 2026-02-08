@@ -13,7 +13,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * Baseline策略2：仅最近仓库 + FEFO
+ * Baseline绛栫暐2锛氫粎鏈€杩戜粨搴?+ FEFO
  */
 @Component
 public class BaselineSingleFefoStrategy implements AllocationStrategy {
@@ -25,7 +25,7 @@ public class BaselineSingleFefoStrategy implements AllocationStrategy {
 
     @Override
     public String getAlgoName() {
-        return "基线-单仓FEFO";
+        return "鍩虹嚎-鍗曚粨FEFO";
     }
 
     @Override
@@ -65,7 +65,7 @@ public class BaselineSingleFefoStrategy implements AllocationStrategy {
             int remaining = requested;
             int allocated = 0;
 
-            // 获取最近仓库该物资的库存，按到期日排序（FEFO）
+            // 鑾峰彇鏈€杩戜粨搴撹鐗╄祫鐨勫簱瀛橈紝鎸夊埌鏈熸棩鎺掑簭锛團EFO锛?
             List<StockSnapshot> stocks = stockSnapshot.values().stream()
                     .filter(s -> s.warehouseId.equals(nearestWh.warehouse.getId())
                             && s.itemId.equals(ri.getItemId()))
@@ -108,10 +108,10 @@ public class BaselineSingleFefoStrategy implements AllocationStrategy {
             ie.setRequestedQty(requested);
             ie.setAllocatedQty(allocated);
             List<String> reasons = new ArrayList<>();
-            reasons.add("仅使用最近仓库");
-            reasons.add("FEFO临期优先");
+            reasons.add("浠呬娇鐢ㄦ渶杩戜粨搴?);
+            reasons.add("FEFO涓存湡浼樺厛");
             if (allocated < requested) {
-                reasons.add("单仓库存不足，部分满足");
+                reasons.add("鍗曚粨搴撳瓨涓嶈冻锛岄儴鍒嗘弧瓒?);
             }
             ie.setReasons(reasons);
             ie.setReasonCodes(Arrays.asList("SINGLE_WH", "FEFO", allocated < requested ? "PARTIAL" : "FULL"));

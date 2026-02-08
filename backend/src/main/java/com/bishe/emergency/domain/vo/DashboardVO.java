@@ -8,43 +8,43 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 仪表板数据VO
+ * 浠〃鏉挎暟鎹甐O
  */
 @Data
 public class DashboardVO {
 
     /**
-     * 待处理需求数
+     * 寰呭鐞嗛渶姹傛暟
      */
     private Integer pendingRequests;
 
     /**
-     * 库存总量
+     * 搴撳瓨鎬婚噺
      */
     private Integer totalStock;
 
     /**
-     * 配送中任务数
+     * 閰嶉€佷腑浠诲姟鏁?
      */
     private Integer deliveringTasks;
 
     /**
-     * 活跃预警数
+     * 娲昏穬棰勮鏁?
      */
     private Integer openWarnings;
 
     /**
-     * 最新动态列表
+     * 鏈€鏂板姩鎬佸垪琛?
      */
     private List<ActivityItem> activities;
 
     /**
-     * 需求趋势（最近7天）
+     * 闇€姹傝秼鍔匡紙鏈€杩?澶╋級
      */
     private List<TrendItem> requestTrend;
 
     /**
-     * 物资分类分布
+     * 鐗╄祫鍒嗙被鍒嗗竷
      */
     private List<Map<String, Object>> categoryDistribution;
 
@@ -54,7 +54,7 @@ public class DashboardVO {
         private String content;
         private String type; // REQUEST, DELIVERY, WARNING
 
-        /** 用于排序的时间戳，不传输到前端 */
+        /** 鐢ㄤ簬鎺掑簭鐨勬椂闂存埑锛屼笉浼犺緭鍒板墠绔?*/
         @JsonIgnore
         private LocalDateTime sortTime;
 

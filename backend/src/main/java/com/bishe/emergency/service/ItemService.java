@@ -7,7 +7,7 @@ import com.bishe.emergency.domain.vo.ItemVO;
 import java.util.List;
 
 /**
- * 物资管理服务接口
+ * 鐗╄祫绠＄悊鏈嶅姟鎺ュ彛
  */
 public interface ItemService {
 
@@ -19,7 +19,7 @@ public interface ItemService {
 
     void deleteItem(Long id);
 
-    // 分类管理
+    // 鍒嗙被绠＄悊
     List<ItemCategory> getAllCategories();
 
     void saveCategory(ItemCategory category);

@@ -6,7 +6,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
- * 物资批次实体
+ * 鐗╄祫鎵规瀹炰綋
  */
 @Data
 public class ItemBatch {

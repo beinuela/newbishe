@@ -3,7 +3,7 @@ package com.bishe.emergency.domain.vo;
 import lombok.Data;
 
 /**
- * 物资VO
+ * 鐗╄祫VO
  */
 @Data
 public class ItemVO {

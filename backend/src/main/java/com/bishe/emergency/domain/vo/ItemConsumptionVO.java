@@ -4,7 +4,7 @@ import lombok.Data;
 import java.util.List;
 
 /**
- * 物资消耗统计VO
+ * 鐗╄祫娑堣€楃粺璁O
  */
 @Data
 public class ItemConsumptionVO {
@@ -15,9 +15,9 @@ public class ItemConsumptionVO {
         private Long itemId;
         private String itemName;
         private String unit;
-        /** 消耗总量 */
+        /** 娑堣€楁€婚噺 */
         private Integer totalConsumed;
-        /** 需求次数 */
+        /** 闇€姹傛鏁?*/
         private Integer requestCount;
     }
 }

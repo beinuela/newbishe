@@ -5,23 +5,23 @@ import lombok.Getter;
 import java.time.LocalDateTime;
 
 /**
- * 业务事件基类
+ * 涓氬姟浜嬩欢鍩虹被
  */
 @Getter
 public abstract class BusinessEvent {
 
     /**
-     * 事件类型
+     * 浜嬩欢绫诲瀷
      */
     private final String eventType;
 
     /**
-     * 关联业务ID
+     * 鍏宠仈涓氬姟ID
      */
     private final Long relatedId;
 
     /**
-     * 事件发生时间
+     * 浜嬩欢鍙戠敓鏃堕棿
      */
     private final LocalDateTime occurredAt;
 

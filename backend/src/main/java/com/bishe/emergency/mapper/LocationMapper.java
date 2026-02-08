@@ -6,7 +6,7 @@ import org.apache.ibatis.annotations.Param;
 import java.util.List;
 
 /**
- * 地点Mapper
+ * 鍦扮偣Mapper
  */
 @Mapper
 public interface LocationMapper {

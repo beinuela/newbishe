@@ -5,7 +5,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * 评估运行实体 - 用于Baseline对比评估
+ * 璇勪及杩愯瀹炰綋 - 鐢ㄤ簬Baseline瀵规瘮璇勪及
  */
 @Data
 public class EvaluationRun {

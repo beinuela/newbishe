@@ -10,7 +10,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
- * 预警检测定时任务
+ * 棰勮妫€娴嬪畾鏃朵换鍔?
  */
 @Slf4j
 @Component
@@ -22,50 +22,50 @@ public class WarningDetectionJob {
     private final JobRunLogService jobRunLogService;
 
     /**
-     * 低库存检测 - 每小时执行一次
+     * 浣庡簱瀛樻娴?- 姣忓皬鏃舵墽琛屼竴娆?
      */
     @Scheduled(cron = "0 0 * * * ?")
     public void detectLowStock() {
         Long runId = jobRunLogService.start("WARNING_DETECT_LOW_STOCK");
-        log.info("定时任务：开始低库存检测...");
+        log.info("瀹氭椂浠诲姟锛氬紑濮嬩綆搴撳瓨妫€娴?..");
         try {
             JobExecutionStatVO stat = warningService.detectLowStock();
             jobRunLogService.success(runId, stat.getScanCount(), stat.getOutputCount());
         } catch (Exception e) {
             jobRunLogService.failure(runId, e);
-            log.error("低库存检测失败", e);
+            log.error("浣庡簱瀛樻娴嬪け璐?, e);
         }
     }
 
     /**
-     * 临期检测 - 每天凌晨1点执行
+     * 涓存湡妫€娴?- 姣忓ぉ鍑屾櫒1鐐规墽琛?
      */
     @Scheduled(cron = "0 0 1 * * ?")
     public void detectExpiring() {
         Long runId = jobRunLogService.start("WARNING_DETECT_EXPIRING");
-        log.info("定时任务：开始临期检测...");
+        log.info("瀹氭椂浠诲姟锛氬紑濮嬩复鏈熸娴?..");
         try {
             JobExecutionStatVO stat = warningService.detectExpiring();
             jobRunLogService.success(runId, stat.getScanCount(), stat.getOutputCount());
         } catch (Exception e) {
             jobRunLogService.failure(runId, e);
-            log.error("临期检测失败", e);
+            log.error("涓存湡妫€娴嬪け璐?, e);
         }
     }
 
     /**
-     * 需求激增检测 - 每天凌晨2点执行
+     * 闇€姹傛縺澧炴娴?- 姣忓ぉ鍑屾櫒2鐐规墽琛?
      */
     @Scheduled(cron = "0 0 2 * * ?")
     public void detectDemandSurge() {
         Long runId = jobRunLogService.start("STAT_DETECT_DEMAND_SURGE");
-        log.info("定时任务：开始需求激增检测...");
+        log.info("瀹氭椂浠诲姟锛氬紑濮嬮渶姹傛縺澧炴娴?..");
         try {
             JobExecutionStatVO stat = statisticsService.detectDemandSurge();
             jobRunLogService.success(runId, stat.getScanCount(), stat.getOutputCount());
         } catch (Exception e) {
             jobRunLogService.failure(runId, e);
-            log.error("需求激增检测失败", e);
+            log.error("闇€姹傛縺澧炴娴嬪け璐?, e);
         }
     }
 }

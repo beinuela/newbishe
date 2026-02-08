@@ -4,7 +4,7 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * 审批记录实体
+ * 瀹℃壒璁板綍瀹炰綋
  */
 @Data
 public class RequestAudit {

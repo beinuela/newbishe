@@ -7,8 +7,8 @@ import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
 /**
- * 校园应急物资智能管理系统设计与实现
- * 主启动类
+ * 鏍″洯搴旀€ョ墿璧勬櫤鑳界鐞嗙郴缁熻璁′笌瀹炵幇
+ * 涓诲惎鍔ㄧ被
  */
 @SpringBootApplication
 @MapperScan("com.bishe.emergency.mapper")

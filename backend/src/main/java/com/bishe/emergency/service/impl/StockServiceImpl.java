@@ -26,7 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * 库存服务实现
+ * 搴撳瓨鏈嶅姟瀹炵幇
  */
 @Slf4j
 @Service
@@ -72,7 +72,7 @@ public class StockServiceImpl implements StockService {
         txn.setQty(dto.getQty());
         txn.setRefType("INBOUND");
         txn.setOperatorId(operatorId);
-        txn.setRemark("入库");
+        txn.setRemark("鍏ュ簱");
         stockMapper.insertTxn(txn);
     }
 
@@ -134,7 +134,7 @@ public class StockServiceImpl implements StockService {
             txn.setRefType("REQUEST");
             txn.setRefId(requestId);
             txn.setOperatorId(operatorId);
-            txn.setRemark("释放需求单预占库存");
+            txn.setRemark("閲婃斁闇€姹傚崟棰勫崰搴撳瓨");
             stockMapper.insertTxn(txn);
         }
 
@@ -189,7 +189,7 @@ public class StockServiceImpl implements StockService {
             txn.setRefType("REQUEST_OUT");
             txn.setRefId(requestId);
             txn.setOperatorId(operatorId);
-            txn.setRemark(dto.getRemark() != null ? dto.getRemark() : "需求单出库");
+            txn.setRemark(dto.getRemark() != null ? dto.getRemark() : "闇€姹傚崟鍑哄簱");
             stockMapper.insertTxn(txn);
         }
 

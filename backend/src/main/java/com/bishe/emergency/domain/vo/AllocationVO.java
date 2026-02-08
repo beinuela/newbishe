@@ -6,7 +6,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 分配结果VO
+ * 鍒嗛厤缁撴灉VO
  */
 @Data
 public class AllocationVO {

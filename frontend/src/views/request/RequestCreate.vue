@@ -196,7 +196,7 @@ onMounted(async () => {
       getItems(),
       getRequesterLocations()
     ])
-    items.value = itemRes.data || []
+    items.value = itemRes.data?.list || []
     locations.value = locRes.data || []
     if (!form.requesterLocationId && locations.value.length > 0) {
       form.requesterLocationId = locations.value[0].id

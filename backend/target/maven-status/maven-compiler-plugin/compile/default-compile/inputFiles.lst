@@ -56,6 +56,7 @@ D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\domain\entity\
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\domain\vo\JobExecutionStatVO.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\mapper\DeliveryMapper.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\controller\StatisticsController.java
+D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\mapper\VehicleMapper.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\controller\DashboardController.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\domain\entity\Warning.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\service\impl\AllocationServiceImpl.java
@@ -78,6 +79,7 @@ D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\domain\vo\Requ
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\domain\dto\RequestAuditDTO.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\domain\vo\LoginVO.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\service\impl\WarehouseServiceImpl.java
+D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\event\WarningCreatedEvent.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\common\TraceIdFilter.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\domain\dto\StockInboundDTO.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\service\AuthService.java
@@ -138,6 +140,7 @@ D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\controller\Aud
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\controller\SysUserController.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\common\aspect\LogAspect.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\domain\dto\WarehouseDTO.java
+D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\domain\entity\Vehicle.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\common\PageQuery.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\mapper\StatisticsMapper.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\algorithm\AllocationStrategy.java

@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 用户管理服务接口
+ * 鐢ㄦ埛绠＄悊鏈嶅姟鎺ュ彛
  */
 public interface SysUserService {
 

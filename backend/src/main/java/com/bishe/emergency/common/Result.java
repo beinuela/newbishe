@@ -4,7 +4,7 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * 统一响应结果
+ * 缁熶竴鍝嶅簲缁撴灉
  */
 @Data
 public class Result<T> {
@@ -22,7 +22,7 @@ public class Result<T> {
     public static <T> Result<T> success() {
         Result<T> result = new Result<>();
         result.setCode("200");
-        result.setMessage("操作成功");
+        result.setMessage("鎿嶄綔鎴愬姛");
         return result;
     }
 

@@ -9,7 +9,7 @@ import org.apache.ibatis.annotations.Param;
 import java.util.List;
 
 /**
- * 物资Mapper
+ * 鐗╄祫Mapper
  */
 @Mapper
 public interface ItemMapper {
@@ -26,7 +26,7 @@ public interface ItemMapper {
 
     int deleteById(@Param("id") Long id);
 
-    // 分类
+    // 鍒嗙被
     List<ItemCategory> findAllCategories();
 
     ItemCategory findCategoryById(@Param("id") Long id);
@@ -39,7 +39,7 @@ public interface ItemMapper {
 
     int countByCategoryId(@Param("categoryId") Long categoryId);
 
-    // 批次
+    // 鎵规
     ItemBatch findBatchById(@Param("id") Long id);
 
     ItemBatch findBatchByItemAndNo(@Param("itemId") Long itemId, @Param("batchNo") String batchNo);

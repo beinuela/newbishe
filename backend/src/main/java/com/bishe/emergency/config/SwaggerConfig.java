@@ -8,7 +8,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * Swagger/OpenAPI 配置
+ * Swagger/OpenAPI 閰嶇疆
  */
 @Configuration
 public class SwaggerConfig {
@@ -17,9 +17,9 @@ public class SwaggerConfig {
     public OpenAPI customOpenAPI() {
         return new OpenAPI()
                 .info(new Info()
-                        .title("应急物资管理系统 API")
+                        .title("搴旀€ョ墿璧勭鐞嗙郴缁?API")
                         .version("1.0.0")
-                        .description("应急物资管理系统的RESTful API文档，包括需求管理、智能分配、配送跟踪等功能")
+                        .description("搴旀€ョ墿璧勭鐞嗙郴缁熺殑RESTful API鏂囨。锛屽寘鎷渶姹傜鐞嗐€佹櫤鑳藉垎閰嶃€侀厤閫佽窡韪瓑鍔熻兘")
                         .contact(new Contact()
                                 .name("Emergency Supply Team")
                                 .email("support@emergency-supply.com"))

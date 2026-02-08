@@ -7,7 +7,7 @@ import org.apache.ibatis.annotations.Param;
 import java.util.List;
 
 /**
- * 仓库Mapper
+ * 浠撳簱Mapper
  */
 @Mapper
 public interface WarehouseMapper {
@@ -24,7 +24,7 @@ public interface WarehouseMapper {
 
     int countByLocationId(@Param("locationId") Long locationId);
 
-    // 地点
+    // 鍦扮偣
     List<Location> findAllLocations();
 
     Location findLocationById(@Param("id") Long id);

@@ -4,7 +4,7 @@ import lombok.Data;
 import java.time.LocalDate;
 
 /**
- * 评估明细实体
+ * 璇勪及鏄庣粏瀹炰綋
  */
 @Data
 public class EvaluationItem {

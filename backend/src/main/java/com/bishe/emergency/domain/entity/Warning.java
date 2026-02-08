@@ -4,13 +4,13 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * 预警实体
+ * 棰勮瀹炰綋
  */
 @Data
 public class Warning {
     private Long id;
     private String type; // LOW_STOCK/EXPIRE_SOON
-    private Integer level; // 1高 2中 3低
+    private Integer level; // 1楂?2涓?3浣?
     private Long warehouseId;
     private Long itemId;
     private Long itemBatchId;

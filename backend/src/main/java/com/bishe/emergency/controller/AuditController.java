@@ -2,11 +2,14 @@ package com.bishe.emergency.controller;
 
 import com.bishe.emergency.common.PageResult;
 import com.bishe.emergency.common.Result;
+import com.bishe.emergency.common.annotation.Log;
 import com.bishe.emergency.domain.dto.RequestAuditDTO;
 import com.bishe.emergency.domain.entity.SysUser;
 import com.bishe.emergency.domain.vo.RequestVO;
 import com.bishe.emergency.mapper.SysUserMapper;
 import com.bishe.emergency.service.RequestService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -16,8 +19,9 @@ import org.springframework.web.bind.annotation.*;
 import javax.validation.Valid;
 
 /**
- * 审批控制器
+ * Audit controller.
  */
+@Tag(name = "Audit")
 @RestController
 @RequestMapping("/api/audit")
 @RequiredArgsConstructor
@@ -26,6 +30,7 @@ public class AuditController {
     private final RequestService requestService;
     private final SysUserMapper userMapper;
 
+    @Operation(summary = "List pending requests for auditor")
     @GetMapping("/todo")
     @PreAuthorize("hasRole('AUDITOR')")
     public Result<PageResult<RequestVO>> todo(@RequestParam(required = false) String keyword,
@@ -36,8 +41,10 @@ public class AuditController {
         return Result.success(result);
     }
 
+    @Operation(summary = "Audit request")
     @PostMapping("/requests/{id}")
     @PreAuthorize("hasRole('AUDITOR')")
+    @Log("Audit request")
     public Result<Void> audit(@PathVariable Long id,
             @RequestBody @Valid RequestAuditDTO dto,
             @AuthenticationPrincipal UserDetails userDetails) {

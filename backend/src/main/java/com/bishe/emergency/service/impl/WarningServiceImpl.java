@@ -6,22 +6,24 @@ import com.bishe.emergency.domain.entity.ItemBatch;
 import com.bishe.emergency.domain.entity.Warning;
 import com.bishe.emergency.domain.vo.JobExecutionStatVO;
 import com.bishe.emergency.domain.vo.WarningVO;
+import com.bishe.emergency.event.WarningCreatedEvent;
 import com.bishe.emergency.mapper.ItemMapper;
 import com.bishe.emergency.mapper.StockMapper;
-import com.bishe.emergency.mapper.WarehouseMapper;
 import com.bishe.emergency.mapper.WarningMapper;
 import com.bishe.emergency.service.WarningService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
 
 /**
- * Warning service implementation
+ * Warning service implementation.
  */
 @Slf4j
 @Service
@@ -31,8 +33,8 @@ public class WarningServiceImpl implements WarningService {
     private final WarningMapper warningMapper;
     private final StockMapper stockMapper;
     private final ItemMapper itemMapper;
-    private final WarehouseMapper warehouseMapper;
     private final BusinessProperties businessProperties;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -68,6 +70,14 @@ public class WarningServiceImpl implements WarningService {
                     warning.setUniqKey(uniqKey);
                     warningMapper.insert(warning);
                     createdCount++;
+
+                    eventPublisher.publishEvent(new WarningCreatedEvent(
+                            warning.getId(),
+                            warning.getType(),
+                            warning.getLevel(),
+                            warning.getMessage(),
+                            warning.getWarehouseId(),
+                            warning.getItemId()));
 
                     log.info("Low stock warning created: warehouseId={}, itemId={}, available={}, safety={}",
                             warehouseId, itemId, totalAvailable, item.getSafetyStock());
@@ -106,8 +116,7 @@ public class WarningServiceImpl implements WarningService {
             if (existing == null) {
                 ItemBatch batch = itemMapper.findBatchById(batchId);
                 Item item = itemMapper.findById(itemId);
-
-                int daysLeft = (int) java.time.temporal.ChronoUnit.DAYS.between(LocalDate.now(), expireDate);
+                int daysLeft = (int) ChronoUnit.DAYS.between(LocalDate.now(), expireDate);
 
                 Warning warning = new Warning();
                 warning.setType("EXPIRE_SOON");
@@ -124,6 +133,14 @@ public class WarningServiceImpl implements WarningService {
                 warning.setUniqKey(uniqKey);
                 warningMapper.insert(warning);
                 createdCount++;
+
+                eventPublisher.publishEvent(new WarningCreatedEvent(
+                        warning.getId(),
+                        warning.getType(),
+                        warning.getLevel(),
+                        warning.getMessage(),
+                        warning.getWarehouseId(),
+                        warning.getItemId()));
 
                 log.info("Expiring warning created: batchId={}, expireDate={}, daysLeft={}",
                         batchId, expireDate, daysLeft);

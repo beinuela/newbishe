@@ -248,10 +248,10 @@ const goProfile = () => {
 const fetchNotifications = async () => {
   try {
     const [notifyRes, countRes] = await Promise.all([
-      getNotifications(10),
+      getNotifications(1, 10),
       getUnreadCount()
     ])
-    notifications.value = notifyRes.data || []
+    notifications.value = notifyRes.data?.list || []
     unreadCount.value = countRes.data?.count || 0
   } catch (e) {
     console.error('Failed to load notifications', e)
@@ -279,10 +279,11 @@ onMounted(async () => {
 
   if (userStore.isAdmin) {
     try {
-      const res = await request.get('/admin/roles/list')
+      const res = await request.get('/admin/roles/list', { params: { pageNum: 1, pageSize: 200 } })
       const mapping = { ...roleNameMap.value }
-      if (res.data && Array.isArray(res.data)) {
-        res.data.forEach(r => {
+      const roleList = res.data?.list || []
+      if (Array.isArray(roleList)) {
+        roleList.forEach(r => {
           mapping[r.code] = r.name
         })
       }

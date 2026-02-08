@@ -3,33 +3,33 @@ package com.bishe.emergency.event;
 import lombok.Getter;
 
 /**
- * 需求单状态变更事件
+ * 闇€姹傚崟鐘舵€佸彉鏇翠簨浠?
  */
 @Getter
 public class RequestStatusChangedEvent extends BusinessEvent {
 
     /**
-     * 需求单ID
+     * 闇€姹傚崟ID
      */
     private final Long requestId;
 
     /**
-     * 申请人ID
+     * 鐢宠浜篒D
      */
     private final Long requesterId;
 
     /**
-     * 旧状态
+     * 鏃х姸鎬?
      */
     private final String oldStatus;
 
     /**
-     * 新状态
+     * 鏂扮姸鎬?
      */
     private final String newStatus;
 
     /**
-     * 操作人ID（审批人或其他操作人）
+     * 鎿嶄綔浜篒D锛堝鎵逛汉鎴栧叾浠栨搷浣滀汉锛?
      */
     private final Long operatorId;
 

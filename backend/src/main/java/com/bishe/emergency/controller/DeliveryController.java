@@ -12,6 +12,9 @@ import com.bishe.emergency.domain.vo.DeliveryTaskVO;
 import com.bishe.emergency.mapper.SysUserMapper;
 import com.bishe.emergency.service.DeliveryService;
 import com.bishe.emergency.service.StatisticsService;
+import com.github.pagehelper.PageHelper;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -19,14 +22,14 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import com.github.pagehelper.PageHelper;
 
 import java.util.List;
 
 /**
- * 配送相关接口
+ * Delivery controller.
  */
 @Slf4j
+@Tag(name = "Delivery")
 @RestController
 @RequestMapping("/api/deliveries")
 @RequiredArgsConstructor
@@ -36,7 +39,8 @@ public class DeliveryController {
     private final StatisticsService statisticsService;
     private final SysUserMapper userMapper;
 
-    @Log("创建配送任务")
+    @Operation(summary = "Create delivery task")
+    @Log("Create delivery task")
     @PostMapping
     @PreAuthorize("hasAnyRole('WAREHOUSE', 'ADMIN')")
     public Result<Long> create(
@@ -50,9 +54,7 @@ public class DeliveryController {
         return Result.success(taskId);
     }
 
-    /**
-     * 智能推荐配送员
-     */
+    @Operation(summary = "Recommend couriers")
     @GetMapping("/{id}/recommend-couriers")
     @PreAuthorize("hasAnyRole('WAREHOUSE', 'ADMIN')")
     public Result<List<CourierRecommendVO>> recommendCouriers(@PathVariable Long id) {
@@ -60,7 +62,8 @@ public class DeliveryController {
         return Result.success(list);
     }
 
-    @Log("分配配送员")
+    @Operation(summary = "Assign courier")
+    @Log("Assign courier")
     @PostMapping("/{id}/assign")
     @PreAuthorize("hasAnyRole('WAREHOUSE', 'ADMIN')")
     public Result<Void> assign(@PathVariable Long id, @RequestParam Long courierId) {
@@ -68,6 +71,7 @@ public class DeliveryController {
         return Result.success();
     }
 
+    @Operation(summary = "List delivery tasks")
     @GetMapping
     @PreAuthorize("hasAnyRole('COURIER', 'ADMIN', 'WAREHOUSE')")
     public Result<PageResult<DeliveryTaskVO>> list(@RequestParam(required = false) String status,
@@ -75,17 +79,19 @@ public class DeliveryController {
             @RequestParam(required = false, defaultValue = "10") Integer pageSize,
             @AuthenticationPrincipal UserDetails userDetails) {
         SysUser user = userMapper.findByUsername(userDetails.getUsername());
-        // 配送员只能查看自己的任务
+
         Long courierId = null;
         if (userDetails.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals("ROLE_COURIER"))) {
             courierId = user.getId();
         }
+
         PageHelper.startPage(pageNum, pageSize);
         List<DeliveryTaskVO> list = deliveryService.list(status, courierId);
         return Result.success(PageResult.of(list));
     }
 
+    @Operation(summary = "Get delivery task detail")
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('COURIER', 'ADMIN', 'WAREHOUSE')")
     public Result<DeliveryTaskVO> detail(@PathVariable Long id) {
@@ -93,7 +99,8 @@ public class DeliveryController {
         return Result.success(vo);
     }
 
-    @Log("开始配送")
+    @Operation(summary = "Start delivery")
+    @Log("Start delivery")
     @PostMapping("/{id}/start")
     @PreAuthorize("hasRole('COURIER')")
     public Result<Void> start(@PathVariable Long id,
@@ -101,14 +108,14 @@ public class DeliveryController {
         String username = userDetails.getUsername();
         SysUser user = userMapper.findByUsername(username);
         if (user == null) {
-            log.error("开始配送失败：当前用户 {} 不存在", username);
-            throw new BizException(ErrorCode.BIZ_4005, "当前用户不存在");
+            throw new BizException(ErrorCode.BIZ_4005, "Current user not found");
         }
         deliveryService.start(id, user.getId());
         return Result.success();
     }
 
-    @Log("完成配送")
+    @Operation(summary = "Finish delivery")
+    @Log("Finish delivery")
     @PostMapping("/{id}/finish")
     @PreAuthorize("hasRole('COURIER')")
     public Result<Void> finish(@PathVariable Long id,
@@ -118,7 +125,8 @@ public class DeliveryController {
         return Result.success();
     }
 
-    @Log("签收配送")
+    @Operation(summary = "Sign delivery")
+    @Log("Sign delivery")
     @PostMapping("/{id}/sign")
     @PreAuthorize("hasRole('REQUESTER')")
     public Result<Void> sign(@PathVariable Long id,
@@ -129,10 +137,8 @@ public class DeliveryController {
         return Result.success();
     }
 
-    /**
-     * 根据需求单ID签收（从“我的需求”页面调用）
-     */
-    @Log("签收配送(按需求单)")
+    @Operation(summary = "Sign delivery by request ID")
+    @Log("Sign delivery by request")
     @PostMapping("/by-request/{requestId}/sign")
     @PreAuthorize("hasRole('REQUESTER')")
     public Result<Void> signByRequestId(@PathVariable Long requestId,

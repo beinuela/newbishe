@@ -6,7 +6,7 @@ import com.bishe.emergency.domain.dto.RequestCreateDTO;
 import com.bishe.emergency.domain.vo.RequestVO;
 
 /**
- * 需求服务接口
+ * 闇€姹傛湇鍔℃帴鍙?
  */
 public interface RequestService {
 

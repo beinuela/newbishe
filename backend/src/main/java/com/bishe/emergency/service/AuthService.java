@@ -5,7 +5,7 @@ import com.bishe.emergency.domain.vo.LoginVO;
 import com.bishe.emergency.domain.vo.UserVO;
 
 /**
- * 认证服务接口
+ * 璁よ瘉鏈嶅姟鎺ュ彛
  */
 public interface AuthService {
 

@@ -4,7 +4,7 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * 绯荤粺鎿嶄綔鏃ュ織瀹炰綋
+ * 缁崵绮洪幙宥勭稊閺冦儱绻旂€圭偘缍?
  */
 @Data
 public class SysLog {

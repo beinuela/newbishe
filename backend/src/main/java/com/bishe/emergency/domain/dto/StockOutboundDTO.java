@@ -1,17 +1,21 @@
 package com.bishe.emergency.domain.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+
 import javax.validation.constraints.NotNull;
 
 /**
- * 库存出库DTO
+ * Stock outbound DTO.
  */
 @Data
+@Schema(description = "StockOutboundDTO")
 public class StockOutboundDTO {
 
-    @NotNull(message = "需求单ID不能为空")
+    @Schema(description = "Request ID")
+    @NotNull(message = "requestId cannot be null")
     private Long requestId;
 
-    /** 备注 */
+    @Schema(description = "Outbound remark")
     private String remark;
 }

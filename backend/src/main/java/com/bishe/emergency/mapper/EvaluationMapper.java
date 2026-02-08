@@ -7,7 +7,7 @@ import org.apache.ibatis.annotations.*;
 import java.util.List;
 
 /**
- * 评估数据Mapper
+ * 璇勪及鏁版嵁Mapper
  */
 @Mapper
 public interface EvaluationMapper {

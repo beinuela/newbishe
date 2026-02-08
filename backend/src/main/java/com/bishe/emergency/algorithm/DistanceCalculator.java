@@ -3,15 +3,15 @@ package com.bishe.emergency.algorithm;
 import java.math.BigDecimal;
 
 /**
- * 距离计算工具类
- * 使用 Haversine 公式计算两点间的地表距离
+ * 璺濈璁＄畻宸ュ叿绫?
+ * 浣跨敤 Haversine 鍏紡璁＄畻涓ょ偣闂寸殑鍦拌〃璺濈
  */
 public class DistanceCalculator {
 
     private static final double EARTH_RADIUS_KM = 6371.0;
 
     /**
-     * 计算两个经纬度点之间的距离（公里）
+     * 璁＄畻涓や釜缁忕含搴︾偣涔嬮棿鐨勮窛绂伙紙鍏噷锛?
      */
     public static double calculateDistance(BigDecimal lat1, BigDecimal lon1,
             BigDecimal lat2, BigDecimal lon2) {
@@ -24,7 +24,7 @@ public class DistanceCalculator {
     }
 
     /**
-     * 使用 Haversine 公式计算两点间的距离
+     * 浣跨敤 Haversine 鍏紡璁＄畻涓ょ偣闂寸殑璺濈
      */
     public static double calculateDistance(double lat1, double lon1,
             double lat2, double lon2) {

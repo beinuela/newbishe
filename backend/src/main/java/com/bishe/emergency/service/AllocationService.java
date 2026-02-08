@@ -3,22 +3,22 @@ package com.bishe.emergency.service;
 import com.bishe.emergency.domain.vo.AllocationVO;
 
 /**
- * 分配服务接口
+ * 鍒嗛厤鏈嶅姟鎺ュ彛
  */
 public interface AllocationService {
 
     /**
-     * 运行智能分配算法
+     * 杩愯鏅鸿兘鍒嗛厤绠楁硶
      */
     AllocationVO allocate(Long requestId);
 
     /**
-     * 确认分配（预占库存）
+     * 纭鍒嗛厤锛堥鍗犲簱瀛橈級
      */
     void confirm(Long requestId, Long operatorId);
 
     /**
-     * 获取分配结果
+     * 鑾峰彇鍒嗛厤缁撴灉
      */
     AllocationVO getByRequestId(Long requestId);
 }

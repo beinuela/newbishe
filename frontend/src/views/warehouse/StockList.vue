@@ -37,6 +37,17 @@
           </div>
         </template>
       </el-table>
+      <div style="margin-top: 12px; display: flex; justify-content: flex-end">
+        <el-pagination
+          v-model:current-page="pageNum"
+          v-model:page-size="pageSize"
+          :total="total"
+          :page-sizes="[10, 20, 50]"
+          layout="total, sizes, prev, pager, next"
+          @size-change="fetchData"
+          @current-change="fetchData"
+        />
+      </div>
     </el-card>
   </div>
 </template>
@@ -47,6 +58,9 @@ import { getStockList, getItems } from '../../api/business'
 
 const loading = ref(false)
 const list = ref([])
+const total = ref(0)
+const pageNum = ref(1)
+const pageSize = ref(10)
 const items = ref([])
 const filter = reactive({ itemId: null })
 
@@ -59,8 +73,9 @@ const isExpireSoon = (date) => {
 const fetchData = async () => {
   loading.value = true
   try {
-    const res = await getStockList(null, filter.itemId)
-    list.value = res.data
+    const res = await getStockList(null, filter.itemId, pageNum.value, pageSize.value)
+    list.value = res.data?.list || []
+    total.value = res.data?.total || 0
   } catch (e) {
     console.error(e)
   } finally {
@@ -71,7 +86,7 @@ const fetchData = async () => {
 onMounted(async () => {
   try {
     const res = await getItems()
-    items.value = res.data
+    items.value = res.data?.list || []
   } catch (e) {
     console.error(e)
   }

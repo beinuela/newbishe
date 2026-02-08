@@ -5,7 +5,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * 分配结果实体
+ * 鍒嗛厤缁撴灉瀹炰綋
  */
 @Data
 public class Allocation {

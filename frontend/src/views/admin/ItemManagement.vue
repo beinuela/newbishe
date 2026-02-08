@@ -37,6 +37,17 @@
               </template>
             </el-table-column>
           </el-table>
+          <div style="margin-top: 12px; display: flex; justify-content: flex-end">
+            <el-pagination
+              v-model:current-page="itemPageNum"
+              v-model:page-size="itemPageSize"
+              :total="itemTotal"
+              :page-sizes="[10, 20, 50]"
+              layout="total, sizes, prev, pager, next"
+              @size-change="fetchItems"
+              @current-change="fetchItems"
+            />
+          </div>
         </el-tab-pane>
 
         <el-tab-pane label="分类管理" name="categories">
@@ -124,6 +135,9 @@ import request from '../../utils/request'
 
 const activeTab = ref('items')
 const items = ref([])
+const itemTotal = ref(0)
+const itemPageNum = ref(1)
+const itemPageSize = ref(10)
 const categories = ref([])
 const loading = ref(false)
 const itemDialogVisible = ref(false)
@@ -169,8 +183,11 @@ const catRules = {
 const fetchItems = async () => {
   loading.value = true
   try {
-    const res = await request.get('/admin/items', { params: filter })
-    items.value = res.data
+    const res = await request.get('/admin/items', {
+      params: { ...filter, pageNum: itemPageNum.value, pageSize: itemPageSize.value }
+    })
+    items.value = res.data?.list || []
+    itemTotal.value = res.data?.total || 0
   } catch (e) {
     console.error(e)
   } finally {

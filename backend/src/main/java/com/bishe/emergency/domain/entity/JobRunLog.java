@@ -5,7 +5,7 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * 定时任务运行日志
+ * 瀹氭椂浠诲姟杩愯鏃ュ織
  */
 @Data
 public class JobRunLog {

@@ -14,7 +14,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 /**
- * 仪表板服务实现
+ * 浠〃鏉挎湇鍔″疄鐜?
  */
 @Slf4j
 @Service
@@ -31,42 +31,42 @@ public class DashboardServiceImpl implements DashboardService {
     public DashboardVO getDashboardStats() {
         DashboardVO vo = new DashboardVO();
 
-        // 1. 待处理需求数（待审批状态）
+        // 1. 寰呭鐞嗛渶姹傛暟锛堝緟瀹℃壒鐘舵€侊級
         List<RequestVO> pendingRequests = requestMapper.findByStatus("SUBMITTED");
         vo.setPendingRequests(pendingRequests != null ? pendingRequests.size() : 0);
 
-        // 2. 库存总量
+        // 2. 搴撳瓨鎬婚噺
         Integer totalStock = stockMapper.getTotalStock();
         vo.setTotalStock(totalStock != null ? totalStock : 0);
 
-        // 3. 配送中任务数
+        // 3. 閰嶉€佷腑浠诲姟鏁?
         List<com.bishe.emergency.domain.vo.DeliveryTaskVO> deliveringTasks = deliveryMapper.findAll("STARTED", null);
         vo.setDeliveringTasks(deliveringTasks != null ? deliveringTasks.size() : 0);
 
-        // 4. 活跃预警数
+        // 4. 娲昏穬棰勮鏁?
         List<WarningVO> openWarnings = warningMapper.findAll("OPEN", null);
         vo.setOpenWarnings(openWarnings != null ? openWarnings.size() : 0);
 
-        // 5. 最新动态
+        // 5. 鏈€鏂板姩鎬?
         vo.setActivities(getRecentActivities());
 
-        // 6. 需求趋势（真实数据：最近7天）
+        // 6. 闇€姹傝秼鍔匡紙鐪熷疄鏁版嵁锛氭渶杩?澶╋級
         vo.setRequestTrend(getRealTrend());
 
-        // 7. 物资分布（真实数据）
+        // 7. 鐗╄祫鍒嗗竷锛堢湡瀹炴暟鎹級
         vo.setCategoryDistribution(statisticsMapper.findCategoryDistribution());
 
         return vo;
     }
 
     /**
-     * 获取真实趋势数据
+     * 鑾峰彇鐪熷疄瓒嬪娍鏁版嵁
      */
     private List<DashboardVO.TrendItem> getRealTrend() {
         List<Map<String, Object>> trendData = statisticsMapper.findDailyTrend(7);
         List<DashboardVO.TrendItem> result = new ArrayList<>();
 
-        // 转换格式
+        // 杞崲鏍煎紡
         if (trendData != null) {
             for (Map<String, Object> map : trendData) {
                 DashboardVO.TrendItem item = new DashboardVO.TrendItem();
@@ -83,7 +83,7 @@ public class DashboardServiceImpl implements DashboardService {
     }
 
     /**
-     * 获取最新动态
+     * 鑾峰彇鏈€鏂板姩鎬?
      */
     private List<DashboardVO.ActivityItem> getRecentActivities() {
         List<DashboardVO.ActivityItem> activities = new ArrayList<>();
@@ -92,36 +92,36 @@ public class DashboardServiceImpl implements DashboardService {
         LocalDateTime now = LocalDateTime.now();
         LocalDateTime today = now.toLocalDate().atStartOfDay();
 
-        // 最近关闭的需求
+        // 鏈€杩戝叧闂殑闇€姹?
         List<RequestVO> closedRequests = requestMapper.findByStatus("CLOSED");
         if (closedRequests != null) {
             for (RequestVO req : closedRequests) {
                 if (req.getClosedAt() != null) {
                     String time = formatActivityTime(req.getClosedAt(), today, timeFormatter, dateFormatter);
-                    activities.add(new DashboardVO.ActivityItem(time, "需求单 #" + req.getId() + " 已完成", "REQUEST",
+                    activities.add(new DashboardVO.ActivityItem(time, "闇€姹傚崟 #" + req.getId() + " 宸插畬鎴?, "REQUEST",
                             req.getClosedAt()));
                 }
             }
         }
 
-        // 配送中
+        // 閰嶉€佷腑
         List<com.bishe.emergency.domain.vo.DeliveryTaskVO> deliveringTasks = deliveryMapper.findAll("STARTED", null);
         if (deliveringTasks != null) {
             for (com.bishe.emergency.domain.vo.DeliveryTaskVO task : deliveringTasks) {
                 if (task.getStartedAt() != null) {
                     String time = formatActivityTime(task.getStartedAt(), today, timeFormatter, dateFormatter);
-                    activities.add(new DashboardVO.ActivityItem(time, "任务 #" + task.getRequestId() + " 正在配送",
+                    activities.add(new DashboardVO.ActivityItem(time, "浠诲姟 #" + task.getRequestId() + " 姝ｅ湪閰嶉€?,
                             "DELIVERY", task.getStartedAt()));
                 }
             }
         }
 
-        // 预警
+        // 棰勮
         List<WarningVO> openWarnings = warningMapper.findAll("OPEN", null);
         if (openWarnings != null) {
             for (WarningVO w : openWarnings) {
                 String time = formatActivityTime(w.getCreatedAt(), today, timeFormatter, dateFormatter);
-                activities.add(new DashboardVO.ActivityItem(time, "引发预警: " + w.getMessage(), "WARNING",
+                activities.add(new DashboardVO.ActivityItem(time, "寮曞彂棰勮: " + w.getMessage(), "WARNING",
                         w.getCreatedAt()));
             }
         }
@@ -131,14 +131,14 @@ public class DashboardServiceImpl implements DashboardService {
     }
 
     /**
-     * 格式化活动时间
+     * 鏍煎紡鍖栨椿鍔ㄦ椂闂?
      */
     private String formatActivityTime(LocalDateTime dateTime, LocalDateTime today,
             DateTimeFormatter timeFormatter, DateTimeFormatter dateFormatter) {
         if (dateTime.toLocalDate().equals(today.toLocalDate())) {
             return dateTime.format(timeFormatter);
         } else if (dateTime.toLocalDate().equals(today.toLocalDate().minusDays(1))) {
-            return "昨天 " + dateTime.format(timeFormatter);
+            return "鏄ㄥぉ " + dateTime.format(timeFormatter);
         } else {
             return dateTime.format(dateFormatter);
         }

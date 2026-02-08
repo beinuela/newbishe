@@ -1,8 +1,8 @@
 import request from '../utils/request'
 
 // 获取通知列表
-export const getNotifications = (limit = 20) => {
-    return request.get('/notifications', { params: { limit } })
+export const getNotifications = (pageNum = 1, pageSize = 10) => {
+    return request.get('/notifications', { params: { pageNum, pageSize } })
 }
 
 // 获取未读数量

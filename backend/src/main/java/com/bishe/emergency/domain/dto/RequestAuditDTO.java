@@ -1,18 +1,24 @@
 package com.bishe.emergency.domain.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+
 import javax.validation.constraints.NotBlank;
 
 /**
- * 审批DTO
+ * Request audit DTO.
  */
 @Data
+@Schema(description = "RequestAuditDTO")
 public class RequestAuditDTO {
-    // requestId 从 URL 路径参数获取，不需要在请求体中验证
+
+    @Schema(description = "Request ID")
     private Long requestId;
 
-    @NotBlank(message = "审批动作不能为空")
-    private String action; // APPROVE/REJECT
+    @Schema(description = "Action: APPROVE or REJECT")
+    @NotBlank(message = "action cannot be blank")
+    private String action;
 
+    @Schema(description = "Audit comment")
     private String comment;
 }

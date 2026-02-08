@@ -31,6 +31,17 @@
               </template>
             </el-table-column>
           </el-table>
+          <div style="margin-top: 12px; display: flex; justify-content: flex-end">
+            <el-pagination
+              v-model:current-page="warehousePageNum"
+              v-model:page-size="warehousePageSize"
+              :total="warehouseTotal"
+              :page-sizes="[10, 20, 50]"
+              layout="total, sizes, prev, pager, next"
+              @size-change="fetchData"
+              @current-change="fetchData"
+            />
+          </div>
         </el-tab-pane>
 
         <el-tab-pane label="地点管理" name="locations">
@@ -135,6 +146,9 @@ import request from '../../utils/request'
 
 const activeTab = ref('warehouses')
 const warehouses = ref([])
+const warehouseTotal = ref(0)
+const warehousePageNum = ref(1)
+const warehousePageSize = ref(10)
 const locations = ref([])
 const loading = ref(false)
 const dialogVisible = ref(false)
@@ -172,10 +186,11 @@ const fetchData = async () => {
   loading.value = true
   try {
     const [wRes, lRes] = await Promise.all([
-      request.get('/admin/warehouses'),
+      request.get('/admin/warehouses', { params: { pageNum: warehousePageNum.value, pageSize: warehousePageSize.value } }),
       request.get('/admin/warehouses/locations')
     ])
-    warehouses.value = wRes.data
+    warehouses.value = wRes.data?.list || []
+    warehouseTotal.value = wRes.data?.total || 0
     locations.value = lRes.data
   } catch (e) {
     console.error(e)

@@ -5,10 +5,11 @@ import com.bishe.emergency.domain.entity.DeliveryTrace;
 import com.bishe.emergency.domain.vo.DeliveryTaskVO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+
 import java.util.List;
 
 /**
- * 配送Mapper
+ * Delivery mapper.
  */
 @Mapper
 public interface DeliveryMapper {
@@ -39,7 +40,6 @@ public interface DeliveryMapper {
 
     int countByRequestIdAndStatusIn(@Param("requestId") Long requestId, @Param("statuses") List<String> statuses);
 
-    // 轨迹
     int insertTrace(DeliveryTrace trace);
 
     List<DeliveryTrace> findTracesByTaskId(@Param("taskId") Long taskId);

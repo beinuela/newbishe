@@ -10,7 +10,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
- * 定时清理任务
+ * 瀹氭椂娓呯悊浠诲姟
  */
 @Slf4j
 @Component
@@ -23,8 +23,8 @@ public class CleanupScheduledJob {
     private final JobRunLogService jobRunLogService;
 
     /**
-     * 清理过期日志
-     * 每天凌晨2点执行
+     * 娓呯悊杩囨湡鏃ュ織
+     * 姣忓ぉ鍑屾櫒2鐐规墽琛?
      */
     @Scheduled(cron = "0 0 2 * * ?")
     public void cleanupOldLogs() {
@@ -33,16 +33,16 @@ public class CleanupScheduledJob {
             int retentionDays = businessProperties.getCleanup().getLogRetentionDays();
             int deleted = logMapper.deleteOldLogs(retentionDays);
             jobRunLogService.success(runId, null, deleted);
-            log.info("定时清理任务：删除了{}条超过{}天的系统日志", deleted, retentionDays);
+            log.info("瀹氭椂娓呯悊浠诲姟锛氬垹闄や簡{}鏉¤秴杩噞}澶╃殑绯荤粺鏃ュ織", deleted, retentionDays);
         } catch (Exception e) {
             jobRunLogService.failure(runId, e);
-            log.error("清理系统日志失败", e);
+            log.error("娓呯悊绯荤粺鏃ュ織澶辫触", e);
         }
     }
 
     /**
-     * 清理过期通知
-     * 每天凌晨3点执行
+     * 娓呯悊杩囨湡閫氱煡
+     * 姣忓ぉ鍑屾櫒3鐐规墽琛?
      */
     @Scheduled(cron = "0 0 3 * * ?")
     public void cleanupOldNotifications() {
@@ -51,10 +51,10 @@ public class CleanupScheduledJob {
             int retentionDays = businessProperties.getCleanup().getNotificationRetentionDays();
             int deleted = notificationMapper.deleteOldNotifications(retentionDays);
             jobRunLogService.success(runId, null, deleted);
-            log.info("定时清理任务：删除了{}条超过{}天且已读的通知", deleted, retentionDays);
+            log.info("瀹氭椂娓呯悊浠诲姟锛氬垹闄や簡{}鏉¤秴杩噞}澶╀笖宸茶鐨勯€氱煡", deleted, retentionDays);
         } catch (Exception e) {
             jobRunLogService.failure(runId, e);
-            log.error("清理通知记录失败", e);
+            log.error("娓呯悊閫氱煡璁板綍澶辫触", e);
         }
     }
 }

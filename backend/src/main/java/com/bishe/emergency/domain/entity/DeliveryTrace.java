@@ -4,7 +4,7 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * 配送轨迹实体
+ * 閰嶉€佽建杩瑰疄浣?
  */
 @Data
 public class DeliveryTrace {

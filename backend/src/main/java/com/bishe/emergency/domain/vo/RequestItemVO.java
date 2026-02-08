@@ -3,7 +3,7 @@ package com.bishe.emergency.domain.vo;
 import lombok.Data;
 
 /**
- * 需求单明细VO
+ * 闇€姹傚崟鏄庣粏VO
  */
 @Data
 public class RequestItemVO {

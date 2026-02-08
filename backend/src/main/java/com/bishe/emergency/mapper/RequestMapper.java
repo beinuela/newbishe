@@ -10,7 +10,7 @@ import org.apache.ibatis.annotations.Param;
 import java.util.List;
 
 /**
- * 需求单Mapper
+ * 闇€姹傚崟Mapper
  */
 @Mapper
 public interface RequestMapper {
@@ -34,7 +34,7 @@ public interface RequestMapper {
 
     int countByRequesterLocationId(@Param("locationId") Long locationId);
 
-    // 明细
+    // 鏄庣粏
     List<RequestItemVO> findItemsByRequestId(@Param("requestId") Long requestId);
 
     List<RequestItem> findItemEntitiesByRequestId(@Param("requestId") Long requestId);
@@ -51,7 +51,7 @@ public interface RequestMapper {
 
     int updateItemDeliveredIncrement(@Param("id") Long id, @Param("qtyDelta") Integer qtyDelta);
 
-    // 审批
+    // 瀹℃壒
     int insertAudit(RequestAudit audit);
 
     List<RequestAudit> findAuditsByRequestId(@Param("requestId") Long requestId);

@@ -6,25 +6,25 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * 满足率统计VO
+ * 婊¤冻鐜囩粺璁O
  */
 @Data
 public class FulfillmentRateVO {
-    /** 统计期间开始 */
+    /** 缁熻鏈熼棿寮€濮?*/
     private LocalDate startDate;
-    /** 统计期间结束 */
+    /** 缁熻鏈熼棿缁撴潫 */
     private LocalDate endDate;
-    /** 总需求量 */
+    /** 鎬婚渶姹傞噺 */
     private Integer totalRequested;
-    /** 总送达量 */
+    /** 鎬婚€佽揪閲?*/
     private Integer totalDelivered;
-    /** 满足率（百分比） */
+    /** 婊¤冻鐜囷紙鐧惧垎姣旓級 */
     private BigDecimal fulfillmentRate;
-    /** 完成订单数 */
+    /** 瀹屾垚璁㈠崟鏁?*/
     private Integer completedOrders;
-    /** 总订单数 */
+    /** 鎬昏鍗曟暟 */
     private Integer totalOrders;
-    /** 按日趋势 */
+    /** 鎸夋棩瓒嬪娍 */
     private List<DailyRate> dailyTrend;
 
     @Data

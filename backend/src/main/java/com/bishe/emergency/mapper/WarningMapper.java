@@ -7,7 +7,7 @@ import org.apache.ibatis.annotations.Param;
 import java.util.List;
 
 /**
- * 预警Mapper
+ * 棰勮Mapper
  */
 @Mapper
 public interface WarningMapper {

@@ -1,10 +1,11 @@
 package com.bishe.emergency.service;
 
 import com.bishe.emergency.domain.entity.SysNotification;
+
 import java.util.List;
 
 public interface NotificationService {
-    List<SysNotification> getMyNotifications(int limit);
+    List<SysNotification> getMyNotifications();
 
     int getUnreadCount();
 

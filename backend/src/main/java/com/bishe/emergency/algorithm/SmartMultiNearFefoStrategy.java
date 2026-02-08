@@ -15,7 +15,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * 智能策略：多仓 + 距离优先 + FEFO
+ * 鏅鸿兘绛栫暐锛氬浠?+ 璺濈浼樺厛 + FEFO
  */
 @Component
 @RequiredArgsConstructor
@@ -30,7 +30,7 @@ public class SmartMultiNearFefoStrategy implements AllocationStrategy {
 
     @Override
     public String getAlgoName() {
-        return "智能-多仓临期优先";
+        return "鏅鸿兘-澶氫粨涓存湡浼樺厛";
     }
 
     @Override
@@ -72,11 +72,11 @@ public class SmartMultiNearFefoStrategy implements AllocationStrategy {
             List<String> reasons = new ArrayList<>();
             List<String> reasonCodes = new ArrayList<>();
 
-            // 按仓库距离遍历（近优先）
+            // 鎸変粨搴撹窛绂婚亶鍘嗭紙杩戜紭鍏堬級
             for (int whIdx = 0; whIdx < warehouses.size() && remaining > 0; whIdx++) {
                 WarehouseWithDistance whd = warehouses.get(whIdx);
 
-                // 获取该仓库该物资的库存，按到期日排序（FEFO）
+                // 鑾峰彇璇ヤ粨搴撹鐗╄祫鐨勫簱瀛橈紝鎸夊埌鏈熸棩鎺掑簭锛團EFO锛?
                 List<StockSnapshot> stocks = stockSnapshot.values().stream()
                         .filter(s -> s.warehouseId.equals(whd.warehouse.getId())
                                 && s.itemId.equals(ri.getItemId()))
@@ -96,7 +96,7 @@ public class SmartMultiNearFefoStrategy implements AllocationStrategy {
                         usedWarehouses.add(ss.warehouseId);
                         maxDistance = Math.max(maxDistance, whd.distanceKm);
 
-                        // 使用配置的临期判定天数
+                        // 浣跨敤閰嶇疆鐨勪复鏈熷垽瀹氬ぉ鏁?
                         if (ss.expireDate != null && ss.expireDate.isBefore(
                                 LocalDate.now().plusDays(businessProperties.getAllocation().getNearExpiryDays()))) {
                             nearExpiryQty += take;
@@ -112,21 +112,21 @@ public class SmartMultiNearFefoStrategy implements AllocationStrategy {
                         pi.setQty(take);
                         planItems.add(pi);
 
-                        // 记录理由
+                        // 璁板綍鐞嗙敱
                         if (whIdx == 0 && !reasonCodes.contains("NEAR")) {
-                            reasons.add(String.format("近仓优先：%s（%.1fkm）", whd.warehouse.getName(), whd.distanceKm));
+                            reasons.add(String.format("杩戜粨浼樺厛锛?s锛?.1fkm锛?, whd.warehouse.getName(), whd.distanceKm));
                             reasonCodes.add("NEAR");
                         }
                         if (ss.expireDate != null && ss.expireDate.isBefore(LocalDate.now().plusDays(30))
                                 && !reasonCodes.contains("FEFO")) {
-                            reasons.add(String.format("FEFO：批次%s将于%s到期，优先消耗", ss.batchNo, ss.expireDate));
+                            reasons.add(String.format("FEFO锛氭壒娆?s灏嗕簬%s鍒版湡锛屼紭鍏堟秷鑰?, ss.batchNo, ss.expireDate));
                             reasonCodes.add("FEFO");
                         }
                     }
                 }
 
                 if (whIdx > 0 && usedWarehouses.size() > 1 && !reasonCodes.contains("MULTI_WH")) {
-                    reasons.add("多仓补足剩余需求");
+                    reasons.add("澶氫粨琛ヨ冻鍓╀綑闇€姹?);
                     reasonCodes.add("MULTI_WH");
                 }
             }
@@ -134,14 +134,14 @@ public class SmartMultiNearFefoStrategy implements AllocationStrategy {
             totalAllocated += allocated;
 
             if (allocated < requested) {
-                reasons.add("库存不足，部分满足");
+                reasons.add("搴撳瓨涓嶈冻锛岄儴鍒嗘弧瓒?);
                 reasonCodes.add("PARTIAL");
 
-                // 生成补货建议
+                // 鐢熸垚琛ヨ揣寤鸿
                 AllocationExplainVO.ActionSuggestion suggestion = new AllocationExplainVO.ActionSuggestion();
                 suggestion.setType("INBOUND");
                 suggestion.setLevel("WARN");
-                suggestion.setMessage(String.format("物资库存不足，建议补货≥%d件", requested - allocated));
+                suggestion.setMessage(String.format("鐗╄祫搴撳瓨涓嶈冻锛屽缓璁ˉ璐р墺%d浠?, requested - allocated));
                 suggestions.add(suggestion);
             }
 

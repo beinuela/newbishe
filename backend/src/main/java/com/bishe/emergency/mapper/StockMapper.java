@@ -8,7 +8,7 @@ import org.apache.ibatis.annotations.Param;
 import java.util.List;
 
 /**
- * 库存Mapper
+ * 搴撳瓨Mapper
  */
 @Mapper
 public interface StockMapper {
@@ -20,60 +20,58 @@ public interface StockMapper {
     Stock findByWarehouseAndBatch(@Param("warehouseId") Long warehouseId, @Param("itemBatchId") Long itemBatchId);
 
     /**
-     * 查询仓库中某物资的所有库存（按批次有效期排序，临期优先）
+     * 鏌ヨ浠撳簱涓煇鐗╄祫鐨勬墍鏈夊簱瀛橈紙鎸夋壒娆℃湁鏁堟湡鎺掑簭锛屼复鏈熶紭鍏堬級
      */
     List<Stock> findByWarehouseAndItem(@Param("warehouseId") Long warehouseId, @Param("itemId") Long itemId);
 
     int insert(Stock stock);
 
     /**
-     * 条件更新：入库增加可用库存
+     * 鏉′欢鏇存柊锛氬叆搴撳鍔犲彲鐢ㄥ簱瀛?
      */
     int increaseAvailable(@Param("id") Long id, @Param("qty") Integer qty);
 
     /**
-     * 条件更新：预占库存（可用减少，预占增加）
-     * 返回影响行数，=0表示库存不足
+     * 鏉′欢鏇存柊锛氶鍗犲簱瀛橈紙鍙敤鍑忓皯锛岄鍗犲鍔狅級
+     * 杩斿洖褰卞搷琛屾暟锛?0琛ㄧず搴撳瓨涓嶈冻
      */
     int reserveStock(@Param("id") Long id, @Param("qty") Integer qty);
 
     /**
-     * 条件更新：释放预占（预占减少，可用增加）
+     * 鏉′欢鏇存柊锛氶噴鏀鹃鍗狅紙棰勫崰鍑忓皯锛屽彲鐢ㄥ鍔狅級
      */
     int releaseStock(@Param("id") Long id, @Param("qty") Integer qty);
 
     /**
-     * 条件更新：出库（预占减少）
+     * 鏉′欢鏇存柊锛氬嚭搴擄紙棰勫崰鍑忓皯锛?
      */
     int outboundStock(@Param("id") Long id, @Param("qty") Integer qty);
 
-    // 流水
+    // 娴佹按
     int insertTxn(StockTxn txn);
 
     List<StockTxn> findTxnByRef(@Param("refType") String refType, @Param("refId") Long refId);
 
     /**
-     * 按仓库和物资汇总库存（预警检测用）
+     * 鎸変粨搴撳拰鐗╄祫姹囨€诲簱瀛橈紙棰勮妫€娴嬬敤锛?
      */
     List<java.util.Map<String, Object>> findStockSummaryByWarehouseItem();
 
     /**
-     * 查询即将到期的批次（预警检测用）
+     * 鏌ヨ鍗冲皢鍒版湡鐨勬壒娆★紙棰勮妫€娴嬬敤锛?
      */
     List<java.util.Map<String, Object>> findExpiringBatches(@Param("threshold") java.time.LocalDate threshold);
 
     /**
-     * 按物资ID查询所有库存
-     */
+     * 鎸夌墿璧処D鏌ヨ鎵€鏈夊簱瀛?     */
     List<Stock> findByItemId(@Param("itemId") Long itemId);
 
     /**
-     * 按物资统计总可用库存（不含预占）
-     */
+     * 鎸夌墿璧勭粺璁℃€诲彲鐢ㄥ簱瀛橈紙涓嶅惈棰勫崰锛?     */
     Integer sumAvailableByItemId(@Param("itemId") Long itemId);
 
     /**
-     * 获取库存总量（仪表板统计用）
+     * 鑾峰彇搴撳瓨鎬婚噺锛堜华琛ㄦ澘缁熻鐢級
      */
     Integer getTotalStock();
 }

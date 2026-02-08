@@ -4,7 +4,7 @@ import lombok.Data;
 import java.time.LocalDate;
 
 /**
- * 库存VO
+ * 搴撳瓨VO
  */
 @Data
 public class StockVO {

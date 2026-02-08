@@ -14,7 +14,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Date;
 
 /**
- * JWT工具类
+ * JWT宸ュ叿绫?
  */
 @Slf4j
 @Component
@@ -34,7 +34,7 @@ public class JwtTokenProvider {
     }
 
     /**
-     * 生成Token
+     * 鐢熸垚Token
      */
     public String generateToken(Authentication authentication) {
         UserDetails userDetails = (UserDetails) authentication.getPrincipal();
@@ -42,7 +42,7 @@ public class JwtTokenProvider {
     }
 
     /**
-     * 根据用户名生成Token
+     * 鏍规嵁鐢ㄦ埛鍚嶇敓鎴怲oken
      */
     public String generateToken(String username) {
         Date now = new Date();
@@ -57,7 +57,7 @@ public class JwtTokenProvider {
     }
 
     /**
-     * 从Token获取用户名
+     * 浠嶵oken鑾峰彇鐢ㄦ埛鍚?
      */
     public String getUsernameFromToken(String token) {
         Claims claims = Jwts.parserBuilder()
@@ -69,7 +69,7 @@ public class JwtTokenProvider {
     }
 
     /**
-     * 验证Token
+     * 楠岃瘉Token
      */
     public boolean validateToken(String token) {
         try {

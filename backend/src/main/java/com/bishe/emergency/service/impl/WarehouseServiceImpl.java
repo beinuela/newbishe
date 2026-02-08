@@ -15,7 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * 仓库管理服务实现
+ * 浠撳簱绠＄悊鏈嶅姟瀹炵幇
  */
 @Service
 @RequiredArgsConstructor
@@ -46,7 +46,7 @@ public class WarehouseServiceImpl implements WarehouseService {
             warehouseMapper.updateLocation(location);
         } else {
             location = new Location();
-            location.setName(dto.getName() + "校内地址");
+            location.setName(dto.getName() + "鏍″唴鍦板潃");
             location.setType("WAREHOUSE");
             location.setAddress(dto.getAddress());
             location.setLatitude(dto.getLatitude());

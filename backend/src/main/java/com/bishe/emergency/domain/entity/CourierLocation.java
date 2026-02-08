@@ -5,7 +5,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * 配送员位置实体
+ * 閰嶉€佸憳浣嶇疆瀹炰綋
  */
 @Data
 public class CourierLocation {

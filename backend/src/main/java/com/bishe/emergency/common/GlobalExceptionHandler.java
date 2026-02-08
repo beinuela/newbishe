@@ -19,7 +19,7 @@ import java.io.IOException;
 import java.util.stream.Collectors;
 
 /**
- * 全局异常处理器
+ * 鍏ㄥ眬寮傚父澶勭悊鍣?
  */
 @Slf4j
 @RestControllerAdvice
@@ -29,17 +29,17 @@ public class GlobalExceptionHandler {
     private final ObjectMapper objectMapper;
 
     /**
-     * 业务异常
+     * 涓氬姟寮傚父
      */
     @ExceptionHandler(BizException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Result<?> handleBizException(BizException e) {
-        log.warn("业务异常: code={}, message={}", e.getCode(), e.getMessage());
+        log.warn("涓氬姟寮傚父: code={}, message={}", e.getCode(), e.getMessage());
         return Result.error(e.getCode(), e.getMessage());
     }
 
     /**
-     * 参数校验异常
+     * 鍙傛暟鏍￠獙寮傚父
      */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
@@ -47,12 +47,12 @@ public class GlobalExceptionHandler {
         String message = e.getBindingResult().getFieldErrors().stream()
                 .map(FieldError::getDefaultMessage)
                 .collect(Collectors.joining(", "));
-        log.warn("参数校验失败: {}", message);
+        log.warn("鍙傛暟鏍￠獙澶辫触: {}", message);
         return Result.error(ErrorCode.BIZ_4004, message);
     }
 
     /**
-     * 绑定异常
+     * 缁戝畾寮傚父
      */
     @ExceptionHandler(BindException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
@@ -60,42 +60,42 @@ public class GlobalExceptionHandler {
         String message = e.getFieldErrors().stream()
                 .map(FieldError::getDefaultMessage)
                 .collect(Collectors.joining(", "));
-        log.warn("参数绑定失败: {}", message);
+        log.warn("鍙傛暟缁戝畾澶辫触: {}", message);
         return Result.error(ErrorCode.BIZ_4004, message);
     }
 
     /**
-     * 认证异常
+     * 璁よ瘉寮傚父
      */
     @ExceptionHandler(AuthenticationException.class)
     @ResponseStatus(HttpStatus.UNAUTHORIZED)
     public Result<?> handleAuthenticationException(AuthenticationException e) {
-        log.warn("认证失败: {}", e.getMessage());
+        log.warn("璁よ瘉澶辫触: {}", e.getMessage());
         return Result.error(ErrorCode.AUTH_401);
     }
 
     /**
-     * 权限异常
+     * 鏉冮檺寮傚父
      */
     @ExceptionHandler(AccessDeniedException.class)
     @ResponseStatus(HttpStatus.FORBIDDEN)
     public Result<?> handleAccessDeniedException(AccessDeniedException e) {
-        log.warn("权限不足: {}", e.getMessage());
+        log.warn("鏉冮檺涓嶈冻: {}", e.getMessage());
         return Result.error(ErrorCode.AUTH_403);
     }
 
     /**
-     * 其他异常
+     * 鍏朵粬寮傚父
      */
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public Result<?> handleException(Exception e) {
-        log.error("系统异常", e);
-        return Result.error(ErrorCode.SYS_500, "系统繁忙，请稍后重试");
+        log.error("绯荤粺寮傚父", e);
+        return Result.error(ErrorCode.SYS_500, "绯荤粺绻佸繖锛岃绋嶅悗閲嶈瘯");
     }
 
     /**
-     * 写入JSON响应（供Security使用）
+     * 鍐欏叆JSON鍝嶅簲锛堜緵Security浣跨敤锛?
      */
     public static void writeJsonResponse(HttpServletResponse response, int status, Result<?> result)
             throws IOException {

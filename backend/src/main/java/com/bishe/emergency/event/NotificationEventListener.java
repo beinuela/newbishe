@@ -1,5 +1,6 @@
 package com.bishe.emergency.event;
 
+import com.bishe.emergency.mapper.SysUserMapper;
 import com.bishe.emergency.service.NotificationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -7,9 +8,10 @@ import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
+
 /**
- * 通知事件监听器
- * 监听业务事件并发送相应通知
+ * Event listener for in-app notifications.
  */
 @Slf4j
 @Component
@@ -17,35 +19,28 @@ import org.springframework.stereotype.Component;
 public class NotificationEventListener {
 
     private final NotificationService notificationService;
+    private final SysUserMapper userMapper;
 
-    /**
-     * 监听需求单状态变更事件
-     */
     @Async
     @EventListener
     public void handleRequestStatusChanged(RequestStatusChangedEvent event) {
-        log.info("处理需求单状态变更事件: requestId={}, {} -> {}",
-                event.getRequestId(), event.getOldStatus(), event.getNewStatus());
-
         String title;
         String content;
-        String type = "REQUEST";
 
         switch (event.getNewStatus()) {
             case "APPROVED":
                 title = "需求审批通过";
-                content = String.format("您的需求单 #%d 已审批通过，即将进入分配流程", event.getRequestId());
+                content = String.format("您的需求单 #%d 已审批通过，等待分配。", event.getRequestId());
                 break;
             case "REJECTED":
-                title = "需求审批拒绝";
-                content = String.format("您的需求单 #%d 未通过审批，请查看审批意见", event.getRequestId());
+                title = "需求审批驳回";
+                content = String.format("您的需求单 #%d 未通过审批，请查看意见。", event.getRequestId());
                 break;
             case "PICKING":
-                title = "物资拣货中";
-                content = String.format("您的需求单 #%d 正在拣货，请耐心等待", event.getRequestId());
+                title = "需求进入拣货";
+                content = String.format("您的需求单 #%d 已进入拣货流程。", event.getRequestId());
                 break;
             default:
-                // 其他状态变更暂不发送通知
                 return;
         }
 
@@ -53,55 +48,41 @@ public class NotificationEventListener {
                 event.getRequesterId(),
                 title,
                 content,
-                type,
+                "REQUEST",
                 event.getRequestId());
     }
 
-    /**
-     * 监听分配确认事件
-     */
     @Async
     @EventListener
     public void handleAllocationConfirmed(AllocationConfirmedEvent event) {
-        log.info("处理分配确认事件: requestId={}, allocationId={}",
-                event.getRequestId(), event.getAllocationId());
-
         notificationService.sendNotification(
                 event.getRequesterId(),
-                "物资分配成功",
-                String.format("您的需求单 #%d 已完成物资分配，即将开始配送", event.getRequestId()),
+                "物资分配完成",
+                String.format("您的需求单 #%d 已完成分配，待出库配送。", event.getRequestId()),
                 "ALLOCATION",
                 event.getRequestId());
     }
 
-    /**
-     * 监听配送状态变更事件
-     */
     @Async
     @EventListener
     public void handleDeliveryStatusChanged(DeliveryStatusChangedEvent event) {
-        log.info("处理配送状态变更事件: taskId={}, requestId={}, {} -> {}",
-                event.getTaskId(), event.getRequestId(), event.getOldStatus(), event.getNewStatus());
-
         String title;
         String content;
-        String type = "DELIVERY";
 
         switch (event.getNewStatus()) {
             case "STARTED":
                 title = "配送已开始";
-                content = String.format("您的需求单 #%d 的物资已开始配送，请注意查收", event.getRequestId());
+                content = String.format("您的需求单 #%d 已开始配送。", event.getRequestId());
                 break;
             case "DELIVERED":
                 title = "物资已送达";
-                content = String.format("您的需求单 #%d 的物资已送达，请尽快签收", event.getRequestId());
+                content = String.format("您的需求单 #%d 已送达，请尽快签收。", event.getRequestId());
                 break;
             case "SIGNED":
                 title = "签收完成";
-                content = String.format("您的需求单 #%d 已签收完成，感谢使用！", event.getRequestId());
+                content = String.format("您的需求单 #%d 已完成签收。", event.getRequestId());
                 break;
             default:
-                // 其他状态变更暂不发送通知
                 return;
         }
 
@@ -109,7 +90,30 @@ public class NotificationEventListener {
                 event.getRequesterId(),
                 title,
                 content,
-                type,
+                "DELIVERY",
                 event.getRequestId());
+    }
+
+    @Async
+    @EventListener
+    public void handleWarningCreated(WarningCreatedEvent event) {
+        List<Long> receivers = userMapper.findUserIdsByRoleCodes(List.of("ADMIN", "WAREHOUSE"));
+        if (receivers == null || receivers.isEmpty()) {
+            return;
+        }
+
+        String title = switch (event.getWarningType()) {
+            case "LOW_STOCK" -> "低库存预警";
+            case "EXPIRE_SOON" -> "临期预警";
+            case "DEMAND_SURGE" -> "需求激增预警";
+            default -> "系统预警";
+        };
+
+        String content = String.format("[Lv%d] %s", event.getWarningLevel(), event.getMessage());
+
+        for (Long uid : receivers) {
+            notificationService.sendNotification(uid, title, content, "WARNING", event.getWarningId());
+        }
+        log.info("Warning notification sent: warningId={}, receivers={}", event.getWarningId(), receivers.size());
     }
 }

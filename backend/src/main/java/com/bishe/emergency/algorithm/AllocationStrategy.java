@@ -9,28 +9,28 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 分配策略接口 - 用于Baseline对比评估
+ * 鍒嗛厤绛栫暐鎺ュ彛 - 鐢ㄤ簬Baseline瀵规瘮璇勪及
  */
 public interface AllocationStrategy {
 
     /**
-     * 策略类型
+     * 绛栫暐绫诲瀷
      */
     String getAlgoType();
 
     /**
-     * 策略名称（中文）
+     * 绛栫暐鍚嶇О锛堜腑鏂囷級
      */
     String getAlgoName();
 
     /**
-     * 模拟分配（不影响真实库存）
+     * 妯℃嫙鍒嗛厤锛堜笉褰卞搷鐪熷疄搴撳瓨锛?
      * 
-     * @param request       需求单
-     * @param requestItems  需求明细
-     * @param warehouses    可用仓库列表（按距离排序）
-     * @param stockSnapshot 库存快照 (key: warehouseId:batchId, value: availableQty)
-     * @return 评估结果
+     * @param request       闇€姹傚崟
+     * @param requestItems  闇€姹傛槑缁?
+     * @param warehouses    鍙敤浠撳簱鍒楄〃锛堟寜璺濈鎺掑簭锛?
+     * @param stockSnapshot 搴撳瓨蹇収 (key: warehouseId:batchId, value: availableQty)
+     * @return 璇勪及缁撴灉
      */
     EvaluationResultVO simulate(
             Request request,
@@ -39,7 +39,7 @@ public interface AllocationStrategy {
             Map<String, StockSnapshot> stockSnapshot);
 
     /**
-     * 仓库与距离封装
+     * 浠撳簱涓庤窛绂诲皝瑁?
      */
     class WarehouseWithDistance {
         public Warehouse warehouse;
@@ -52,7 +52,7 @@ public interface AllocationStrategy {
     }
 
     /**
-     * 库存快照
+     * 搴撳瓨蹇収
      */
     class StockSnapshot {
         public Long stockId;

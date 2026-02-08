@@ -3,7 +3,7 @@ package com.bishe.emergency.common;
 import lombok.Getter;
 
 /**
- * 业务异常
+ * 涓氬姟寮傚父
  */
 @Getter
 public class BizException extends RuntimeException {

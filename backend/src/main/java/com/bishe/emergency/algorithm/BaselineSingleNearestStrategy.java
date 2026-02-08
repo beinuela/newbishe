@@ -13,7 +13,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * Baseline策略1：仅最近仓库，不做FEFO(随机/FIFO)
+ * Baseline绛栫暐1锛氫粎鏈€杩戜粨搴擄紝涓嶅仛FEFO(闅忔満/FIFO)
  */
 @Component
 public class BaselineSingleNearestStrategy implements AllocationStrategy {
@@ -25,7 +25,7 @@ public class BaselineSingleNearestStrategy implements AllocationStrategy {
 
     @Override
     public String getAlgoName() {
-        return "基线-单仓最近";
+        return "鍩虹嚎-鍗曚粨鏈€杩?;
     }
 
     @Override
@@ -40,7 +40,7 @@ public class BaselineSingleNearestStrategy implements AllocationStrategy {
         result.setAlgoType(getAlgoType());
         result.setAlgoName(getAlgoName());
 
-        // 只使用最近的仓库
+        // 鍙娇鐢ㄦ渶杩戠殑浠撳簱
         WarehouseWithDistance nearestWh = warehouses.isEmpty() ? null : warehouses.get(0);
         if (nearestWh == null) {
             return buildEmptyResult(result, requestItems);
@@ -55,7 +55,7 @@ public class BaselineSingleNearestStrategy implements AllocationStrategy {
         double maxDistance = 0;
         Set<Long> usedWarehouses = new HashSet<>();
 
-        // 复制库存快照（模拟扣减）
+        // 澶嶅埗搴撳瓨蹇収锛堟ā鎷熸墸鍑忥級
         Map<String, Integer> simStock = new HashMap<>();
         for (Map.Entry<String, StockSnapshot> e : stockSnapshot.entrySet()) {
             simStock.put(e.getKey(), e.getValue().availableQty);
@@ -67,7 +67,7 @@ public class BaselineSingleNearestStrategy implements AllocationStrategy {
             int remaining = requested;
             int allocated = 0;
 
-            // 获取最近仓库该物资的库存（不排序，随机/FIFO）
+            // 鑾峰彇鏈€杩戜粨搴撹鐗╄祫鐨勫簱瀛橈紙涓嶆帓搴忥紝闅忔満/FIFO锛?
             List<StockSnapshot> stocks = stockSnapshot.values().stream()
                     .filter(s -> s.warehouseId.equals(nearestWh.warehouse.getId())
                             && s.itemId.equals(ri.getItemId()))
@@ -86,7 +86,7 @@ public class BaselineSingleNearestStrategy implements AllocationStrategy {
                     usedWarehouses.add(ss.warehouseId);
                     maxDistance = Math.max(maxDistance, nearestWh.distanceKm);
 
-                    // 检查是否临期（30天内）
+                    // 妫€鏌ユ槸鍚︿复鏈燂紙30澶╁唴锛?
                     if (ss.expireDate != null && ss.expireDate.isBefore(LocalDate.now().plusDays(30))) {
                         nearExpiryQty += take;
                     }
@@ -105,22 +105,22 @@ public class BaselineSingleNearestStrategy implements AllocationStrategy {
 
             totalAllocated += allocated;
 
-            // 生成解释
+            // 鐢熸垚瑙ｉ噴
             AllocationExplainVO.ItemExplain ie = new AllocationExplainVO.ItemExplain();
             ie.setItemId(ri.getItemId());
             ie.setRequestedQty(requested);
             ie.setAllocatedQty(allocated);
             List<String> reasons = new ArrayList<>();
-            reasons.add("仅使用最近仓库");
+            reasons.add("浠呬娇鐢ㄦ渶杩戜粨搴?);
             if (allocated < requested) {
-                reasons.add("单仓库存不足，部分满足");
+                reasons.add("鍗曚粨搴撳瓨涓嶈冻锛岄儴鍒嗘弧瓒?);
             }
             ie.setReasons(reasons);
             ie.setReasonCodes(Arrays.asList("SINGLE_WH", allocated < requested ? "PARTIAL" : "FULL"));
             itemExplains.add(ie);
         }
 
-        // 构建指标
+        // 鏋勫缓鎸囨爣
         EvaluationResultVO.Metrics metrics = new EvaluationResultVO.Metrics();
         metrics.setFulfillmentRate(totalRequested > 0
                 ? BigDecimal.valueOf(totalAllocated).divide(BigDecimal.valueOf(totalRequested), 4, RoundingMode.HALF_UP)
@@ -132,7 +132,7 @@ public class BaselineSingleNearestStrategy implements AllocationStrategy {
         result.setMetrics(metrics);
         result.setPlanItems(planItems);
 
-        // 构建解释
+        // 鏋勫缓瑙ｉ噴
         AllocationExplainVO explain = new AllocationExplainVO();
         explain.setRequestId(request.getId());
         AllocationExplainVO.Summary summary = new AllocationExplainVO.Summary();

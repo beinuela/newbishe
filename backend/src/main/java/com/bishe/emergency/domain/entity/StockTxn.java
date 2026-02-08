@@ -4,7 +4,7 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * 库存流水实体
+ * 搴撳瓨娴佹按瀹炰綋
  */
 @Data
 public class StockTxn {

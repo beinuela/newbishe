@@ -7,7 +7,7 @@ import com.bishe.emergency.domain.entity.Warehouse;
 import java.util.List;
 
 /**
- * 仓库管理服务接口
+ * 浠撳簱绠＄悊鏈嶅姟鎺ュ彛
  */
 public interface WarehouseService {
 
@@ -19,7 +19,7 @@ public interface WarehouseService {
 
     void deleteWarehouse(Long id);
 
-    // 地点管理
+    // 鍦扮偣绠＄悊
     List<Location> getAllLocations();
 
     void saveLocation(Location location);

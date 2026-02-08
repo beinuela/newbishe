@@ -21,7 +21,7 @@ import java.time.LocalDateTime;
 import java.util.*;
 
 /**
- * 评估服务实现 - Baseline对比评估
+ * 璇勪及鏈嶅姟瀹炵幇 - Baseline瀵规瘮璇勪及
  */
 @Slf4j
 @Service
@@ -41,25 +41,25 @@ public class EvaluationServiceImpl implements EvaluationService {
     public EvaluationResultVO evaluate(Long requestId, String algoType, boolean save) {
         Request request = requestMapper.findById(requestId);
         if (request == null) {
-            throw new BizException(ErrorCode.BIZ_4005, "需求单不存在");
+            throw new BizException(ErrorCode.BIZ_4005, "闇€姹傚崟涓嶅瓨鍦?);
         }
 
-        // 找到对应策略
+        // 鎵惧埌瀵瑰簲绛栫暐
         AllocationStrategy strategy = strategies.stream()
                 .filter(s -> s.getAlgoType().equals(algoType))
                 .findFirst()
-                .orElseThrow(() -> new BizException(ErrorCode.BIZ_4004, "不支持的算法类型: " + algoType));
+                .orElseThrow(() -> new BizException(ErrorCode.BIZ_4004, "涓嶆敮鎸佺殑绠楁硶绫诲瀷: " + algoType));
 
-        // 准备数据
+        // 鍑嗗鏁版嵁
         List<RequestItem> requestItems = requestMapper.findItemEntitiesByRequestId(requestId);
         List<WarehouseWithDistance> warehouses = buildWarehouseList(request);
         Map<String, StockSnapshot> stockSnapshot = buildStockSnapshot(requestItems);
 
-        // 执行模拟
+        // 鎵ц妯℃嫙
         EvaluationResultVO result = strategy.simulate(request, requestItems, warehouses, stockSnapshot);
         result.setCreatedAt(LocalDateTime.now());
 
-        // 保存结果
+        // 淇濆瓨缁撴灉
         if (save) {
             saveEvaluationRun(result, requestId);
         }
@@ -76,7 +76,7 @@ public class EvaluationServiceImpl implements EvaluationService {
                 EvaluationResultVO result = evaluate(requestId, strategy.getAlgoType(), true);
                 results.add(result);
             } catch (Exception e) {
-                log.warn("评估策略 {} 失败: {}", strategy.getAlgoType(), e.getMessage());
+                log.warn("璇勪及绛栫暐 {} 澶辫触: {}", strategy.getAlgoType(), e.getMessage());
             }
         }
 
@@ -100,7 +100,7 @@ public class EvaluationServiceImpl implements EvaluationService {
     public EvaluationResultVO getRunDetail(Long runId) {
         EvaluationRun run = evaluationMapper.findById(runId);
         if (run == null) {
-            throw new BizException(ErrorCode.BIZ_4005, "评估记录不存在");
+            throw new BizException(ErrorCode.BIZ_4005, "璇勪及璁板綍涓嶅瓨鍦?);
         }
         return convertRunToVO(run);
     }
@@ -164,7 +164,7 @@ public class EvaluationServiceImpl implements EvaluationService {
             evaluationMapper.insert(run);
             result.setRunId(run.getId());
         } catch (Exception e) {
-            log.error("保存评估结果失败", e);
+            log.error("淇濆瓨璇勪及缁撴灉澶辫触", e);
         }
     }
 
@@ -175,13 +175,13 @@ public class EvaluationServiceImpl implements EvaluationService {
         vo.setAlgoType(run.getAlgoType());
         vo.setCreatedAt(run.getCreatedAt());
 
-        // 设置算法名称
+        // 璁剧疆绠楁硶鍚嶇О
         strategies.stream()
                 .filter(s -> s.getAlgoType().equals(run.getAlgoType()))
                 .findFirst()
                 .ifPresent(s -> vo.setAlgoName(s.getAlgoName()));
 
-        // 构建指标
+        // 鏋勫缓鎸囨爣
         EvaluationResultVO.Metrics metrics = new EvaluationResultVO.Metrics();
         metrics.setFulfillmentRate(run.getFulfillmentRate());
         metrics.setEstimatedDistanceKm(run.getTotalDistanceKm());

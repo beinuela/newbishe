@@ -1,10 +1,10 @@
-<template>
+﻿<template>
   <div class="page-container">
     <el-card class="page-card">
       <template #header>
         <div class="card-header">
-          <span class="card-header-title">🚚 配送任务管理</span>
-          <el-select v-model="statusFilter" placeholder="状态筛选" clearable style="width: 150px" @change="handleStatusChange">
+          <span class="card-header-title">配送任务</span>
+          <el-select v-model="statusFilter" placeholder="状态筛选" clearable style="width: 160px" @change="handleStatusChange">
             <el-option label="全部" value="" />
             <el-option
               v-for="item in dictStore.deliveryStatus"
@@ -15,13 +15,21 @@
           </el-select>
         </div>
       </template>
-      
+
       <el-table :data="list" v-loading="loading" class="styled-table" stripe>
-        <el-table-column label="任务ID" prop="id" width="80" />
-        <el-table-column label="需求单号" prop="requestId" width="100" />
-        <el-table-column label="配送员" prop="courierName" width="100">
+        <el-table-column label="任务ID" prop="id" width="90" />
+        <el-table-column label="需求单" prop="requestId" width="100" />
+        <el-table-column label="配送员" prop="courierName" width="120">
           <template #default="{ row }">
             {{ row.courierName || '未派单' }}
+          </template>
+        </el-table-column>
+        <el-table-column label="车辆" min-width="190">
+          <template #default="{ row }">
+            <div>{{ row.vehicleName || '-' }}</div>
+            <div style="color: #909399; font-size: 12px">
+              {{ row.vehiclePlateNo || '-' }} / 容量 {{ row.vehicleCapacity || '-' }}
+            </div>
           </template>
         </el-table-column>
         <el-table-column label="状态" width="100">
@@ -35,8 +43,9 @@
         <el-table-column label="预计耗时" prop="plannedEtaMin" width="100">
           <template #default="{ row }">{{ row.plannedEtaMin }} 分钟</template>
         </el-table-column>
+        <el-table-column label="计划装载" prop="plannedLoad" width="100" />
         <el-table-column label="创建时间" prop="createdAt" width="170" />
-        <el-table-column label="操作" width="280" fixed="right">
+        <el-table-column label="操作" width="320" fixed="right">
           <template #default="{ row }">
             <el-button v-if="row.status === 'CREATED'" type="primary" size="small" @click="showRecommend(row)">推荐配送员</el-button>
             <el-button
@@ -75,7 +84,6 @@
       </div>
     </el-card>
 
-    <!-- 路线地图弹窗 -->
     <el-dialog v-model="mapVisible" title="配送路线图" width="800px" destroy-on-close>
       <div style="height: 500px">
         <delivery-map v-if="mapVisible" :locations="mapLocations" :path="mapPath" />
@@ -88,21 +96,20 @@
         </div>
       </template>
     </el-dialog>
-    
-    <!-- 推荐配送员弹窗 -->
+
     <el-dialog v-model="recommendVisible" title="智能推荐配送员" width="700">
       <el-alert type="info" :closable="false" style="margin-bottom: 15px">
-        基于配送距离和工作量均衡，系统为您推荐以下配送员
+        基于配送距离和工作量均衡进行推荐
       </el-alert>
       <el-table :data="recommendations" v-loading="recommendLoading" border>
-        <el-table-column label="配送员" prop="name" width="100" />
-        <el-table-column label="评分" width="80">
+        <el-table-column label="配送员" prop="name" width="120" />
+        <el-table-column label="评分" width="90">
           <template #default="{ row }">
             <el-tag type="success">{{ row.score }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column label="距离(km)" prop="distanceKm" width="100" />
-        <el-table-column label="待处理任务" prop="pendingCount" width="100" />
+        <el-table-column label="待处理任务" prop="pendingCount" width="110" />
         <el-table-column label="推荐理由">
           <template #default="{ row }">
             <el-tag v-for="(reason, idx) in row.reasons" :key="idx" size="small" style="margin-right: 5px">
@@ -164,15 +171,14 @@ const showMap = (row) => {
     { name: row.warehouseName || '起始仓库', lng: row.originLng, lat: row.originLat, type: 'warehouse' },
     { name: row.locationName, lng: row.destLng, lat: row.destLat, type: 'requester' }
   ]
-  // 如果有 routeJson 且格式正确则解析，否则只规划起终点
   if (row.routeJson) {
-     try {
-       mapPath.value = JSON.parse(row.routeJson)
-     } catch (e) {
-       mapPath.value = [[row.originLng, row.originLat], [row.destLng, row.destLat]]
-     }
+    try {
+      mapPath.value = JSON.parse(row.routeJson)
+    } catch {
+      mapPath.value = [[row.originLng, row.originLat], [row.destLng, row.destLat]]
+    }
   } else {
-     mapPath.value = [[row.originLng, row.originLat], [row.destLng, row.destLat]]
+    mapPath.value = [[row.originLng, row.originLat], [row.destLng, row.destLat]]
   }
   mapVisible.value = true
 }
@@ -239,9 +245,7 @@ const handleFinish = async (row) => {
 
 const handleOutbound = async (row) => {
   try {
-    await ElMessageBox.confirm(`确认对需求单 #${row.requestId} 执行出库？`, '出库确认', {
-      type: 'warning'
-    })
+    await ElMessageBox.confirm(`确认对需求单 #${row.requestId} 执行出库？`, '出库确认', { type: 'warning' })
     await outboundStock(row.requestId, 'MANUAL_OUTBOUND_FROM_TASK')
     ElMessage.success('出库成功')
     fetchData()
@@ -254,9 +258,7 @@ const handleOutbound = async (row) => {
 
 const handleRelease = async (row) => {
   try {
-    await ElMessageBox.confirm(`确认释放需求单 #${row.requestId} 的预占库存？`, '释放确认', {
-      type: 'warning'
-    })
+    await ElMessageBox.confirm(`确认释放需求单 #${row.requestId} 的预占库存？`, '释放确认', { type: 'warning' })
     await releaseStock(row.requestId)
     ElMessage.success('预占已释放')
     fetchData()

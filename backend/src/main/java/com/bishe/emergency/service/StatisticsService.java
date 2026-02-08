@@ -6,47 +6,46 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * 统计服务接口
+ * 缁熻鏈嶅姟鎺ュ彛
  */
 public interface StatisticsService {
 
     /**
-     * 获取配送耗时统计
+     * 鑾峰彇閰嶉€佽€楁椂缁熻
      */
     DeliveryTimeStatVO getDeliveryTimeStats(LocalDate startDate, LocalDate endDate);
 
     /**
-     * 获取临期消耗率统计
+     * 鑾峰彇涓存湡娑堣€楃巼缁熻
      */
     ExpiryConsumptionVO getExpiryConsumption();
 
     /**
-     * 推荐配送员
+     * 鎺ㄨ崘閰嶉€佸憳
      */
     List<CourierRecommendVO> recommendCouriers(Long taskId);
 
     /**
-     * 检测需求激增
-     */
+     * 妫€娴嬮渶姹傛縺澧?     */
     JobExecutionStatVO detectDemandSurge();
 
     /**
-     * 获取满足率统计
+     * 鑾峰彇婊¤冻鐜囩粺璁?
      */
     FulfillmentRateVO getFulfillmentRate(LocalDate startDate, LocalDate endDate);
 
     /**
-     * 获取库存风险汇总
+     * 鑾峰彇搴撳瓨椋庨櫓姹囨€?
      */
     StockRiskSummaryVO getStockRiskSummary();
 
     /**
-     * 获取物资消耗Top
+     * 鑾峰彇鐗╄祫娑堣€桾op
      */
     ItemConsumptionVO getItemConsumptionTop(int limit, LocalDate startDate, LocalDate endDate);
 
     /**
-     * 算法聚合对比统计
+     * 绠楁硶鑱氬悎瀵规瘮缁熻
      */
     java.util.Map<String, Object> getAlgoCompareStats(LocalDate startDate, LocalDate endDate);
 }

@@ -26,7 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * 闇€姹傛湇鍔″疄鐜?
+ * 闂団偓濮瑰倹婀囬崝鈥崇杽閻?
  */
 @Service
 @RequiredArgsConstructor
@@ -42,13 +42,13 @@ public class RequestServiceImpl implements RequestService {
     public Long createDraft(RequestCreateDTO dto, Long requesterId) {
         Location location = locationMapper.findById(dto.getRequesterLocationId());
         if (location == null) {
-            throw new BizException(ErrorCode.BIZ_4004, "申领地点不存在");
+            throw new BizException(ErrorCode.BIZ_4004, "鐢抽鍦扮偣涓嶅瓨鍦?);
         }
         if ("WAREHOUSE".equalsIgnoreCase(location.getType())) {
-            throw new BizException(ErrorCode.BIZ_4004, "申领地点类型不合法");
+            throw new BizException(ErrorCode.BIZ_4004, "鐢抽鍦扮偣绫诲瀷涓嶅悎娉?);
         }
 
-        // 鍒涘缓闇€姹傚崟
+        // 閸掓稑缂撻棁鈧Ч鍌氬礋
         Request request = new Request();
         request.setRequesterId(requesterId);
         request.setRequesterLocationId(dto.getRequesterLocationId());
@@ -57,11 +57,10 @@ public class RequestServiceImpl implements RequestService {
         request.setNote(dto.getNote());
         requestMapper.insert(request);
 
-        // 娣诲姞鐗╄祫鏄庣粏
-        for (RequestCreateDTO.RequestItemDTO itemDto : dto.getItems()) {
+        // 濞ｈ濮為悧鈺勭カ閺勫海绮?        for (RequestCreateDTO.RequestItemDTO itemDto : dto.getItems()) {
             Integer available = stockMapper.sumAvailableByItemId(itemDto.getItemId());
             if (available == null || available <= 0) {
-                throw new BizException(ErrorCode.BIZ_4002, "存在无库存物资，无法提交该需求");
+                throw new BizException(ErrorCode.BIZ_4002, "瀛樺湪鏃犲簱瀛樼墿璧勶紝鏃犳硶鎻愪氦璇ラ渶姹?);
             }
             RequestItem item = new RequestItem();
             item.setRequestId(request.getId());
@@ -84,14 +83,14 @@ public class RequestServiceImpl implements RequestService {
             throw new BizException(ErrorCode.BIZ_4005, "Request not found");
         }
 
-        // 鏍￠獙鏄惁涓烘湰浜?
+        // 閺嶏繝鐛欓弰顖氭儊娑撶儤婀版禍?
         if (!request.getRequesterId().equals(requesterId)) {
-            throw new BizException(ErrorCode.AUTH_403, "鏃犳潈鎿嶄綔姝ら渶姹傚崟");
+            throw new BizException(ErrorCode.AUTH_403, "閺冪姵娼堥幙宥勭稊濮濄倝娓跺Ч鍌氬礋");
         }
 
-        // 鐘舵€佹牎楠岋細鍙兘浠嶥RAFT鎻愪氦
+        // 閻樿埖鈧焦鐗庢宀嬬窗閸欘亣鍏樻禒宥AFT閹绘劒姘?
         if (!RequestStatus.DRAFT.name().equals(request.getStatus())) {
-            throw new BizException(ErrorCode.BIZ_4001, "褰撳墠鐘舵€佷笉鍏佽鎻愪氦锛屽綋鍓嶇姸鎬? " + request.getStatus());
+            throw new BizException(ErrorCode.BIZ_4001, "瑜版挸澧犻悩鑸碘偓浣风瑝閸忎浇顔忛幓鎰唉閿涘苯缍嬮崜宥囧Ц閹? " + request.getStatus());
         }
 
         requestMapper.updateStatusWithTime(requestId, RequestStatus.SUBMITTED.name(), "submittedAt");
@@ -146,12 +145,12 @@ public class RequestServiceImpl implements RequestService {
             throw new BizException(ErrorCode.BIZ_4005, "Request not found");
         }
 
-        // 鐘舵€佹牎楠岋細鍙兘瀹℃壒SUBMITTED鐘舵€佺殑
+        // 閻樿埖鈧焦鐗庢宀嬬窗閸欘亣鍏樼€光剝澹扴UBMITTED閻樿埖鈧胶娈?
         if (!RequestStatus.SUBMITTED.name().equals(request.getStatus())) {
-            throw new BizException(ErrorCode.BIZ_4001, "褰撳墠鐘舵€佷笉鍏佽瀹℃壒锛屽綋鍓嶇姸鎬? " + request.getStatus());
+            throw new BizException(ErrorCode.BIZ_4001, "瑜版挸澧犻悩鑸碘偓浣风瑝閸忎浇顔忕€光剝澹掗敍灞界秼閸撳秶濮搁幀? " + request.getStatus());
         }
 
-        // 璁板綍瀹℃壒
+        // 鐠佹澘缍嶇€光剝澹?
         RequestAudit audit = new RequestAudit();
         audit.setRequestId(dto.getRequestId());
         audit.setAuditorId(auditorId);
@@ -159,7 +158,7 @@ public class RequestServiceImpl implements RequestService {
         audit.setComment(dto.getComment());
         requestMapper.insertAudit(audit);
 
-        // 鏇存柊鐘舵€?
+        // 閺囧瓨鏌婇悩鑸碘偓?
         String oldStatus = request.getStatus();
         String newStatus;
 
@@ -170,19 +169,19 @@ public class RequestServiceImpl implements RequestService {
                 Integer available = stockMapper.sumAvailableByItemId(itemVO.getItemId());
                 int avail = available == null ? 0 : available;
                 if (avail < itemVO.getQtyRequested()) {
-                    insufficients.add(String.format("%s(申请:%d, 可用:%d)",
+                    insufficients.add(String.format("%s(鐢宠:%d, 鍙敤:%d)",
                             itemVO.getItemName(), itemVO.getQtyRequested(), avail));
                 }
             }
             if (!insufficients.isEmpty()) {
                 throw new BizException(ErrorCode.BIZ_4002,
-                        "库存不足，无法审批通过：" + String.join("；", insufficients));
+                        "搴撳瓨涓嶈冻锛屾棤娉曞鎵归€氳繃锛? + String.join("锛?, insufficients));
             }
 
             newStatus = RequestStatus.APPROVED.name();
             requestMapper.updateStatusWithTime(dto.getRequestId(), newStatus, "approvedAt");
 
-            // 审批通过后，将批准数量设置为申请数量
+            // 瀹℃壒閫氳繃鍚庯紝灏嗘壒鍑嗘暟閲忚缃负鐢宠鏁伴噺
             List<RequestItem> items = requestMapper.findItemEntitiesByRequestId(dto.getRequestId());
             for (RequestItem item : items) {
                 item.setQtyApproved(item.getQtyRequested());
@@ -195,7 +194,7 @@ public class RequestServiceImpl implements RequestService {
             return;
         }
 
-        // 鍙戝竷鐘舵€佸彉鏇翠簨浠?
+        // 閸欐垵绔烽悩鑸碘偓浣稿綁閺囩繝绨ㄦ禒?
         eventPublisher.publishEvent(new RequestStatusChangedEvent(
                 dto.getRequestId(),
                 request.getRequesterId(),

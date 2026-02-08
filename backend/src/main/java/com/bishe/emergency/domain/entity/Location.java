@@ -5,7 +5,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * 地点实体
+ * 鍦扮偣瀹炰綋
  */
 @Data
 public class Location {

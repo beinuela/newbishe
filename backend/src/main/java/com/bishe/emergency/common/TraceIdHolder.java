@@ -5,7 +5,7 @@ import org.slf4j.MDC;
 import java.util.UUID;
 
 /**
- * TraceId 工具
+ * TraceId 宸ュ叿
  */
 public final class TraceIdHolder {
 

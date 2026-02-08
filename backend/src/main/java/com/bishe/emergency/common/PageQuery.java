@@ -3,23 +3,23 @@ package com.bishe.emergency.common;
 import lombok.Data;
 
 /**
- * 分页查询参数
+ * 鍒嗛〉鏌ヨ鍙傛暟
  */
 @Data
 public class PageQuery {
 
     /**
-     * 当前页码（从1开始）
+     * 褰撳墠椤电爜锛堜粠1寮€濮嬶級
      */
     private Integer pageNum = 1;
 
     /**
-     * 每页大小
+     * 姣忛〉澶у皬
      */
     private Integer pageSize = 10;
 
     /**
-     * 验证并初始化分页参数
+     * 楠岃瘉骞跺垵濮嬪寲鍒嗛〉鍙傛暟
      */
     public void validate() {
         if (pageNum == null || pageNum < 1) {
@@ -29,7 +29,7 @@ public class PageQuery {
             pageSize = 10;
         }
         if (pageSize > 100) {
-            pageSize = 100; // 最大100条/页
+            pageSize = 100; // 鏈€澶?00鏉?椤?
         }
     }
 }

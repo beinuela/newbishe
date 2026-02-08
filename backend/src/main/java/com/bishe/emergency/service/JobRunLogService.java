@@ -4,7 +4,7 @@ import com.bishe.emergency.common.PageResult;
 import com.bishe.emergency.domain.entity.JobRunLog;
 
 /**
- * 定时任务运行日志服务
+ * 瀹氭椂浠诲姟杩愯鏃ュ織鏈嶅姟
  */
 public interface JobRunLogService {
 

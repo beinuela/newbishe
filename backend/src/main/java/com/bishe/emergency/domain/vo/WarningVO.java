@@ -4,7 +4,7 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * 预警VO
+ * 棰勮VO
  */
 @Data
 public class WarningVO {
@@ -25,6 +25,6 @@ public class WarningVO {
     private Long resolvedBy;
     private String resolvedByName;
 
-    /** 建议动作 */
+    /** 寤鸿鍔ㄤ綔 */
     private String suggestedAction;
 }

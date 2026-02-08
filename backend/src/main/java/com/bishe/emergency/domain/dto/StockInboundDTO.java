@@ -1,33 +1,47 @@
 package com.bishe.emergency.domain.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
-import javax.validation.constraints.*;
+
+import javax.validation.constraints.Min;
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * 库存入库DTO
+ * Stock inbound DTO.
  */
 @Data
+@Schema(description = "StockInboundDTO")
 public class StockInboundDTO {
-    @NotNull(message = "仓库ID不能为空")
+
+    @Schema(description = "Warehouse ID")
+    @NotNull(message = "warehouseId cannot be null")
     private Long warehouseId;
 
-    @NotNull(message = "物资ID不能为空")
+    @Schema(description = "Item ID")
+    @NotNull(message = "itemId cannot be null")
     private Long itemId;
 
-    @NotBlank(message = "批次号不能为空")
+    @Schema(description = "Batch number")
+    @NotBlank(message = "batchNo cannot be blank")
     private String batchNo;
 
+    @Schema(description = "Production date")
     private LocalDate productionDate;
 
+    @Schema(description = "Expire date")
     private LocalDate expireDate;
 
+    @Schema(description = "Supplier")
     private String supplier;
 
+    @Schema(description = "Unit cost")
     private BigDecimal unitCost;
 
-    @NotNull(message = "数量不能为空")
-    @Min(value = 1, message = "数量必须大于0")
+    @Schema(description = "Inbound quantity")
+    @NotNull(message = "qty cannot be null")
+    @Min(value = 1, message = "qty must be greater than 0")
     private Integer qty;
 }

@@ -4,7 +4,7 @@ import lombok.Data;
 import java.util.List;
 
 /**
- * 登录响应VO
+ * 鐧诲綍鍝嶅簲VO
  */
 @Data
 public class LoginVO {

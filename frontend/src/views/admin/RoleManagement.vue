@@ -21,6 +21,17 @@
           </template>
         </el-table-column>
       </el-table>
+      <div style="margin-top: 12px; display: flex; justify-content: flex-end">
+        <el-pagination
+          v-model:current-page="pageNum"
+          v-model:page-size="pageSize"
+          :total="total"
+          :page-sizes="[10, 20, 50]"
+          layout="total, sizes, prev, pager, next"
+          @size-change="fetchData"
+          @current-change="fetchData"
+        />
+      </div>
     </el-card>
 
     <!-- 弹窗 -->
@@ -53,6 +64,9 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import request from '../../utils/request'
 
 const roles = ref([])
+const total = ref(0)
+const pageNum = ref(1)
+const pageSize = ref(10)
 const loading = ref(false)
 const dialogVisible = ref(false)
 const isEdit = ref(false)
@@ -73,8 +87,9 @@ const rules = {
 const fetchData = async () => {
   loading.value = true
   try {
-    const res = await request.get('/admin/roles/list')
-    roles.value = res.data
+    const res = await request.get('/admin/roles/list', { params: { pageNum: pageNum.value, pageSize: pageSize.value } })
+    roles.value = res.data?.list || []
+    total.value = res.data?.total || 0
   } catch (e) {
     console.error(e)
   } finally {

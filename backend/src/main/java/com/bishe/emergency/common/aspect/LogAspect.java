@@ -69,15 +69,15 @@ public class LogAspect {
             String params = objectMapper.writeValueAsString(args);
             sysLog.setParams(params);
         } catch (Exception e) {
-            sysLog.setParams("瑙ｆ瀽鍙傛暟澶辫触");
+            sysLog.setParams("鐟欙絾鐎介崣鍌涙殶婢惰精瑙?);
         }
         
         // log line omitted for encoding safety
         if (exception != null) {
-            sysLog.setStatus(0); // 0琛ㄧず澶辫触
+            sysLog.setStatus(0); // 0鐞涖劎銇氭径杈Е
             sysLog.setErrorMsg(exception.getMessage());
         } else {
-            sysLog.setStatus(1); // 1琛ㄧず鎴愬姛
+            sysLog.setStatus(1); // 1鐞涖劎銇氶幋鎰
             try {
         // log line omitted for encoding safety
                 String resultJson = objectMapper.writeValueAsString(result);

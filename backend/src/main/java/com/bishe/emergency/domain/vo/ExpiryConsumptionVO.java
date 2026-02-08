@@ -4,12 +4,12 @@ import lombok.Data;
 import java.math.BigDecimal;
 
 /**
- * 临期消耗率统计VO
+ * 涓存湡娑堣€楃巼缁熻VO
  */
 @Data
 public class ExpiryConsumptionVO {
-    private Integer expiringOutQty; // 临期批次出库数量
-    private Integer totalOutQty; // 总出库数量
-    private BigDecimal consumptionRate; // 消耗率（百分比）
-    private Integer expiringBatchCount; // 当前临期批次数
+    private Integer expiringOutQty; // 涓存湡鎵规鍑哄簱鏁伴噺
+    private Integer totalOutQty; // 鎬诲嚭搴撴暟閲?
+    private BigDecimal consumptionRate; // 娑堣€楃巼锛堢櫨鍒嗘瘮锛?
+    private Integer expiringBatchCount; // 褰撳墠涓存湡鎵规鏁?
 }

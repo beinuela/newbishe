@@ -4,17 +4,17 @@ import lombok.Data;
 import java.util.List;
 
 /**
- * 库存风险汇总VO
+ * 搴撳瓨椋庨櫓姹囨€籚O
  */
 @Data
 public class StockRiskSummaryVO {
-    /** 高风险物资数 */
+    /** 楂橀闄╃墿璧勬暟 */
     private Integer highRiskCount;
-    /** 中风险物资数 */
+    /** 涓闄╃墿璧勬暟 */
     private Integer mediumRiskCount;
-    /** 正常物资数 */
+    /** 姝ｅ父鐗╄祫鏁?*/
     private Integer normalCount;
-    /** 详细列表 */
+    /** 璇︾粏鍒楄〃 */
     private List<StockRiskItem> items;
 
     @Data
@@ -22,17 +22,17 @@ public class StockRiskSummaryVO {
         private Long itemId;
         private String itemName;
         private String unit;
-        /** 总可用库存 */
+        /** 鎬诲彲鐢ㄥ簱瀛?*/
         private Integer availableTotal;
-        /** 总预占库存 */
+        /** 鎬婚鍗犲簱瀛?*/
         private Integer reservedTotal;
-        /** 安全库存 */
+        /** 瀹夊叏搴撳瓨 */
         private Integer safetyStock;
-        /** 风险等级: HIGH/MEDIUM/LOW */
+        /** 椋庨櫓绛夌骇: HIGH/MEDIUM/LOW */
         private String riskLevel;
-        /** 风险描述 */
+        /** 椋庨櫓鎻忚堪 */
         private String riskMessage;
-        /** 临期批次数 */
+        /** 涓存湡鎵规鏁?*/
         private Integer expiringBatchCount;
     }
 }

@@ -8,7 +8,7 @@ import org.apache.ibatis.annotations.Param;
 import java.util.List;
 
 /**
- * 分配Mapper
+ * 鍒嗛厤Mapper
  */
 @Mapper
 public interface AllocationMapper {
@@ -27,7 +27,7 @@ public interface AllocationMapper {
 
     int updateTotalDistanceKm(@Param("id") Long id, @Param("totalDistanceKm") java.math.BigDecimal totalDistanceKm);
 
-    // 明细
+    // 鏄庣粏
     List<AllocationItem> findItemsByAllocationId(@Param("allocationId") Long allocationId);
 
     int insertItem(AllocationItem item);

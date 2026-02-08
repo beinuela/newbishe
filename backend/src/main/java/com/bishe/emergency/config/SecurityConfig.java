@@ -27,7 +27,7 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Spring Security閰嶇疆
+ * Spring Security闁板秶鐤?
  */
 @Configuration
 @EnableWebSecurity
@@ -41,29 +41,29 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-                // 绂佺敤CSRF锛圝WT鏃犵姸鎬侊級
+                // 缁備胶鏁SRF閿涘湞WT閺冪姷濮搁幀渚婄礆
                 .csrf().disable()
-                // 鍚敤CORS
+                // 閸氼垳鏁ORS
                 .cors().and()
-                // 鏃犵姸鎬丼ession
+                // 閺冪姷濮搁幀涓糴ssion
                 .sessionManagement()
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 .and()
-                // 閰嶇疆璇锋眰鎺堟潈
+                // 闁板秶鐤嗙拠閿嬬湴閹哄牊娼?
                 .authorizeHttpRequests(auth -> auth
-                        // 鏀捐鐧诲綍鎺ュ彛
+                        // 閺€鎹愵攽閻ц缍嶉幒銉ュ經
                         .antMatchers("/api/auth/**").permitAll()
-                        // 鏀捐璋冭瘯鎺ュ彛锛堜复鏃讹級
+                        // 閺€鎹愵攽鐠嬪啳鐦幒銉ュ經閿涘牅澶嶉弮璁圭礆
                         .antMatchers("/api/debug/**").permitAll()
-                        // 鏀捐闈欐€佽祫婧?
+                        // 閺€鎹愵攽闂堟瑦鈧浇绁┃?
                         .antMatchers("/", "/favicon.ico", "/**/*.html", "/**/*.css", "/**/*.js").permitAll()
-                        // 鏀捐Swagger锛堝鏋滀娇鐢級
+                        // 閺€鎹愵攽Swagger閿涘牆顩ч弸婊€濞囬悽顭掔礆
                         .antMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
-                        // OPTIONS璇锋眰鏀捐
+                        // OPTIONS鐠囬攱鐪伴弨鎹愵攽
                         .antMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        // 鍏朵粬璇锋眰闇€瑕佽璇?
+                        // 閸忔湹绮拠閿嬬湴闂団偓鐟曚浇顓荤拠?
                         .anyRequest().authenticated())
-                // 寮傚父澶勭悊
+                // 瀵倸鐖舵径鍕倞
                 .exceptionHandling()
                 .authenticationEntryPoint((request, response, authException) -> {
                     GlobalExceptionHandler.writeJsonResponse(response, 401,
@@ -74,7 +74,7 @@ public class SecurityConfig {
                             Result.error(ErrorCode.AUTH_403));
                 })
                 .and()
-                // 娣诲姞JWT杩囨护鍣?
+                // 濞ｈ濮濲WT鏉╁洦鎶ら崳?
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();

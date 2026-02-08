@@ -12,6 +12,7 @@ import com.bishe.emergency.domain.entity.DeliveryTrace;
 import com.bishe.emergency.domain.entity.Location;
 import com.bishe.emergency.domain.entity.Request;
 import com.bishe.emergency.domain.entity.StockTxn;
+import com.bishe.emergency.domain.entity.Vehicle;
 import com.bishe.emergency.domain.entity.Warehouse;
 import com.bishe.emergency.domain.enums.DeliveryStatus;
 import com.bishe.emergency.domain.enums.RequestStatus;
@@ -21,6 +22,7 @@ import com.bishe.emergency.mapper.AllocationMapper;
 import com.bishe.emergency.mapper.DeliveryMapper;
 import com.bishe.emergency.mapper.RequestMapper;
 import com.bishe.emergency.mapper.StockMapper;
+import com.bishe.emergency.mapper.VehicleMapper;
 import com.bishe.emergency.mapper.WarehouseMapper;
 import com.bishe.emergency.service.DeliveryService;
 import com.bishe.emergency.service.StockService;
@@ -30,6 +32,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -47,6 +50,7 @@ public class DeliveryServiceImpl implements DeliveryService {
     private final AllocationMapper allocationMapper;
     private final StockMapper stockMapper;
     private final WarehouseMapper warehouseMapper;
+    private final VehicleMapper vehicleMapper;
     private final StockService stockService;
     private final ApplicationEventPublisher eventPublisher;
     private final BusinessProperties businessProperties;
@@ -82,10 +86,25 @@ public class DeliveryServiceImpl implements DeliveryService {
             Long warehouseId = entry.getKey();
             List<AllocationItem> warehouseItems = entry.getValue();
 
+            int plannedLoad = warehouseItems.stream()
+                    .map(AllocationItem::getQtyAllocated)
+                    .filter(Objects::nonNull)
+                    .mapToInt(Integer::intValue)
+                    .sum();
+
+            Vehicle vehicle = vehicleMapper.findAvailableForLoad(warehouseId, plannedLoad);
+            if (vehicle == null) {
+                throw new BizException(ErrorCode.BIZ_4001,
+                        String.format("No available vehicle can carry load %d for warehouse %d", plannedLoad,
+                                warehouseId));
+            }
+
             DeliveryTask task = new DeliveryTask();
             task.setRequestId(requestId);
             task.setWarehouseId(warehouseId);
+            task.setVehicleId(vehicle.getId());
             task.setStatus(DeliveryStatus.CREATED.name());
+            task.setPlannedLoad(plannedLoad);
 
             Location requesterLoc = warehouseMapper.findLocationById(request.getRequesterLocationId());
             Warehouse wh = warehouseMapper.findById(warehouseId);
@@ -96,7 +115,7 @@ public class DeliveryServiceImpl implements DeliveryService {
                     whLoc != null ? whLoc.getLongitude() : null,
                     requesterLoc != null ? requesterLoc.getLatitude() : null,
                     requesterLoc != null ? requesterLoc.getLongitude() : null);
-            task.setPlannedDistanceKm(java.math.BigDecimal.valueOf(distance));
+            task.setPlannedDistanceKm(BigDecimal.valueOf(distance));
 
             if (businessProperties.getDelivery().getSpeedKmPerHour() > 0) {
                 int etaMin = (int) (distance / businessProperties.getDelivery().getSpeedKmPerHour() * 60)
@@ -110,9 +129,10 @@ public class DeliveryServiceImpl implements DeliveryService {
                 firstTaskId = task.getId();
             }
 
-            writeTrace(task.getId(), DeliveryStatus.CREATED.name(), null, "Delivery task created (split by warehouse)");
-            log.info("Create delivery task: taskId={}, warehouseId={}, itemCount={}", task.getId(), warehouseId,
-                    warehouseItems.size());
+            writeTrace(task.getId(), DeliveryStatus.CREATED.name(), null,
+                    String.format("Delivery task created, vehicle=%s", vehicle.getPlateNo()));
+            log.info("Create delivery task: taskId={}, warehouseId={}, plannedLoad={}, vehicleId={}",
+                    task.getId(), warehouseId, plannedLoad, vehicle.getId());
         }
 
         return firstTaskId;

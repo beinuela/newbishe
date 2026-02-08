@@ -4,7 +4,7 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * 物资分类实体
+ * 鐗╄祫鍒嗙被瀹炰綋
  */
 @Data
 public class ItemCategory {

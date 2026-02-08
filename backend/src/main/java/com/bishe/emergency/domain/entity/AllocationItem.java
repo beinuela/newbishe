@@ -3,7 +3,7 @@ package com.bishe.emergency.domain.entity;
 import lombok.Data;
 
 /**
- * 分配明细实体
+ * 鍒嗛厤鏄庣粏瀹炰綋
  */
 @Data
 public class AllocationItem {

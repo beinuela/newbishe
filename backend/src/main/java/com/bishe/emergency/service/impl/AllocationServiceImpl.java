@@ -21,7 +21,7 @@ import java.math.BigDecimal;
 import java.util.*;
 
 /**
- * 鍒嗛厤鏈嶅姟瀹炵幇 - 鏍稿績鏅鸿兘鍒嗛厤绠楁硶
+ * 閸掑棝鍘ら張宥呭鐎圭偟骞?- 閺嶇绺鹃弲楦垮厴閸掑棝鍘ょ粻妤佺《
  */
 @Slf4j
 @Service
@@ -43,26 +43,26 @@ public class AllocationServiceImpl implements AllocationService {
             throw new BizException(ErrorCode.BIZ_4005, "Resource not found");
         }
 
-        // 鐘舵€佹牎楠岋細鍙兘瀵笰PPROVED鐘舵€佽繘琛屽垎閰?
+        // 閻樿埖鈧焦鐗庢宀嬬窗閸欘亣鍏樼€电PPROVED閻樿埖鈧浇绻樼悰灞藉瀻闁?
         if (!RequestStatus.APPROVED.name().equals(request.getStatus())) {
             throw new BizException(ErrorCode.BIZ_4001, "Invalid status");
         }
 
-        // 妫€鏌ユ槸鍚﹀凡鏈夋湁鏁堝垎閰嶏紝濡傛湁鍒欏厛鍒犻櫎
+        // 濡偓閺屻儲妲搁崥锕€鍑￠張澶嬫箒閺佸牆鍨庨柊宥忕礉婵″倹婀侀崚娆忓帥閸掔娀娅?
         Allocation existingAlloc = allocationMapper.findActiveByRequestId(requestId);
         if (existingAlloc != null) {
             if (AllocationStatus.CONFIRMED.name().equals(existingAlloc.getStatus())) {
-                throw new BizException(ErrorCode.BIZ_4003, "宸茬‘璁ゅ垎閰嶏紝鏃犳硶閲嶆柊鍒嗛厤");
+                throw new BizException(ErrorCode.BIZ_4003, "瀹歌尙鈥樼拋銈呭瀻闁板稄绱濋弮鐘崇《闁插秵鏌婇崚鍡涘帳");
             }
-            // 鍒犻櫎鏃х殑鍒嗛厤鏄庣粏
+            // 閸掔娀娅庨弮褏娈戦崚鍡涘帳閺勫海绮?
             allocationMapper.deleteItemsByAllocationId(existingAlloc.getId());
             allocationMapper.updateStatus(existingAlloc.getId(), AllocationStatus.CANCELLED.name());
         }
 
-        // 鑾峰彇闇€姹傛柟浣嶇疆
+        // 閼惧嘲褰囬棁鈧Ч鍌涙煙娴ｅ秶鐤?
         Location destLocation = warehouseMapper.findLocationById(request.getRequesterLocationId());
 
-        // 鑾峰彇鎵€鏈変粨搴撳苟鎸夎窛绂绘帓搴?
+        // 閼惧嘲褰囬幍鈧張澶夌波鎼存挸鑻熼幐澶庣獩缁傜粯甯撴惔?
         List<Warehouse> warehouses = warehouseMapper.findAll();
         List<WarehouseWithDistance> warehouseList = new ArrayList<>();
         for (Warehouse wh : warehouses) {
@@ -72,10 +72,10 @@ public class AllocationServiceImpl implements AllocationService {
                     destLocation.getLatitude(), destLocation.getLongitude());
             warehouseList.add(new WarehouseWithDistance(wh, distance));
         }
-        // 鎸夎窛绂绘帓搴忥紙杩戜紭鍏堬級
+        // 閹稿绐涚粋缁樺笓鎼村骏绱欐潻鎴滅喘閸忓牞绱?
         warehouseList.sort(Comparator.comparingDouble(w -> w.distance));
 
-        // 鍒涘缓鍒嗛厤璁板綍
+        // 閸掓稑缂撻崚鍡涘帳鐠佹澘缍?
         Allocation allocation = new Allocation();
         allocation.setRequestId(requestId);
         allocation.setStatus(AllocationStatus.PLANNED.name());
@@ -86,7 +86,7 @@ public class AllocationServiceImpl implements AllocationService {
         Set<Long> usedWarehouseIds = new HashSet<>();
         List<RequestItem> items = requestMapper.findItemEntitiesByRequestId(requestId);
 
-        // 瀵规瘡涓渶姹傜墿璧勮繘琛屽垎閰?
+        // 鐎佃鐦℃稉顏堟付濮瑰倻澧跨挧鍕箻鐞涘苯鍨庨柊?
         for (RequestItem ri : items) {
             int remaining = ri.getQtyApproved() == null ? 0 : Math.max(ri.getQtyApproved(), 0);
             int allocated = 0;
@@ -95,7 +95,7 @@ public class AllocationServiceImpl implements AllocationService {
                 if (remaining <= 0)
                     break;
 
-                // 鑾峰彇浠撳簱涓鐗╄祫鐨勫簱瀛橈紙鎸夋湁鏁堟湡鎺掑簭锛屼复鏈熶紭鍏團EFO锛?
+                // 閼惧嘲褰囨禒鎾崇氨娑擃叀顕氶悧鈺勭カ閻ㄥ嫬绨辩€涙﹫绱欓幐澶嬫箒閺佸牊婀￠幒鎺戠碍閿涘奔澶嶉張鐔剁喘閸忓湗EFO閿?
                 List<Stock> stocks = stockMapper.findByWarehouseAndItem(whd.warehouse.getId(), ri.getItemId());
 
                 for (Stock stock : stocks) {
@@ -107,7 +107,7 @@ public class AllocationServiceImpl implements AllocationService {
                         if (usedWarehouseIds.add(whd.warehouse.getId())) {
                             totalDistance += whd.distance;
                         }
-                        // 鍒涘缓鍒嗛厤鏄庣粏
+                        // 閸掓稑缂撻崚鍡涘帳閺勫海绮?
                         AllocationItem ai = new AllocationItem();
                         ai.setAllocationId(allocation.getId());
                         ai.setRequestItemId(ri.getId());
@@ -123,18 +123,18 @@ public class AllocationServiceImpl implements AllocationService {
                 }
             }
 
-            // 鏇存柊闇€姹傛槑缁嗙殑鍒嗛厤鏁伴噺
+            // 閺囧瓨鏌婇棁鈧Ч鍌涙缂佸棛娈戦崚鍡涘帳閺佷即鍣?
             requestMapper.updateItemAllocated(ri.getId(), allocated);
         }
 
-        // 鏇存柊鎬昏窛绂?
+        // 閺囧瓨鏌婇幀鏄忕獩缁?
         allocation.setTotalDistanceKm(BigDecimal.valueOf(totalDistance));
         allocationMapper.updateTotalDistanceKm(allocation.getId(), allocation.getTotalDistanceKm());
 
-        // 鏇存柊闇€姹傜姸鎬?
+        // 閺囧瓨鏌婇棁鈧Ч鍌滃Ц閹?
         requestMapper.updateStatusWithTime(requestId, RequestStatus.ALLOCATED.name(), "allocatedAt");
 
-        log.info("鏅鸿兘鍒嗛厤瀹屾垚: requestId={}, totalDistance={}km", requestId, totalDistance);
+        log.info("閺呴缚鍏橀崚鍡涘帳鐎瑰本鍨? requestId={}, totalDistance={}km", requestId, totalDistance);
 
         return getByRequestId(requestId);
     }
@@ -147,9 +147,9 @@ public class AllocationServiceImpl implements AllocationService {
             throw new BizException(ErrorCode.BIZ_4005, "Resource not found");
         }
 
-        // 骞傜瓑鎬ф鏌?
+        // 楠炲倻鐡戦幀褎顥呴弻?
         if (AllocationStatus.CONFIRMED.name().equals(allocation.getStatus())) {
-            log.info("鍒嗛厤宸茬‘璁わ紝璺宠繃閲嶅鎿嶄綔: allocationId={}", allocation.getId());
+            log.info("閸掑棝鍘ゅ鑼€樼拋銈忕礉鐠哄疇绻冮柌宥咁槻閹垮秳缍? allocationId={}", allocation.getId());
             return;
         }
 
@@ -158,7 +158,7 @@ public class AllocationServiceImpl implements AllocationService {
             throw new BizException(ErrorCode.BIZ_4001, "Invalid status");
         }
 
-        // 棰勫崰搴撳瓨
+        // 妫板嫬宕版惔鎾崇摠
         List<AllocationItem> items = allocationMapper.findItemsByAllocationId(allocation.getId());
         for (AllocationItem ai : items) {
             Stock stock = stockMapper.findByWarehouseAndBatch(ai.getWarehouseId(), ai.getItemBatchId());
@@ -171,7 +171,7 @@ public class AllocationServiceImpl implements AllocationService {
                 throw new BizException(ErrorCode.BIZ_4002, "Stock not available");
             }
 
-            // 鍐欓鍗犳祦姘?
+            // 閸愭瑩顣╅崡鐘崇ウ濮?
             StockTxn txn = new StockTxn();
             txn.setWarehouseId(ai.getWarehouseId());
             txn.setItemBatchId(ai.getItemBatchId());
@@ -180,25 +180,25 @@ public class AllocationServiceImpl implements AllocationService {
             txn.setRefType("REQUEST");
             txn.setRefId(requestId);
             txn.setOperatorId(operatorId);
-            txn.setRemark("鍒嗛厤纭棰勫崰");
+            txn.setRemark("閸掑棝鍘ょ涵顔款吇妫板嫬宕?);
             stockMapper.insertTxn(txn);
         }
 
-        // 鏇存柊鍒嗛厤鐘舵€?
+        // 閺囧瓨鏌婇崚鍡涘帳閻樿埖鈧?
         allocationMapper.updateStatus(allocation.getId(), AllocationStatus.CONFIRMED.name());
 
-        // 鏇存柊闇€姹傜姸鎬?
+        // 閺囧瓨鏌婇棁鈧Ч鍌滃Ц閹?
         String oldStatus = request.getStatus();
         requestMapper.updateStatus(requestId, RequestStatus.PICKING.name());
 
-        // 鍙戝竷鍒嗛厤纭浜嬩欢
+        // 閸欐垵绔烽崚鍡涘帳绾喛顓绘禍瀣╂
         eventPublisher.publishEvent(new AllocationConfirmedEvent(
                 requestId,
                 request.getRequesterId(),
                 allocation.getId(),
                 operatorId));
 
-        // 鍙戝竷鐘舵€佸彉鏇翠簨浠?
+        // 閸欐垵绔烽悩鑸碘偓浣稿綁閺囩繝绨ㄦ禒?
         eventPublisher.publishEvent(new RequestStatusChangedEvent(
                 requestId,
                 request.getRequesterId(),
@@ -206,7 +206,7 @@ public class AllocationServiceImpl implements AllocationService {
                 RequestStatus.PICKING.name(),
                 operatorId));
 
-        log.info("鍒嗛厤纭瀹屾垚: requestId={}, allocationId={}", requestId, allocation.getId());
+        log.info("閸掑棝鍘ょ涵顔款吇鐎瑰本鍨? requestId={}, allocationId={}", requestId, allocation.getId());
     }
 
     @Override
@@ -246,7 +246,7 @@ public class AllocationServiceImpl implements AllocationService {
     }
 
     /**
-     * 浠撳簱涓庤窛绂荤殑灏佽绫?
+     * 娴犳挸绨辨稉搴ょ獩缁傝崵娈戠亸浣筋棅缁?
      */
     private static class WarehouseWithDistance {
         Warehouse warehouse;

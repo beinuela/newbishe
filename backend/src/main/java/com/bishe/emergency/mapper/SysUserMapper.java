@@ -5,11 +5,12 @@ import com.bishe.emergency.domain.entity.SysUser;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+
 import java.util.List;
 import java.util.Map;
 
 /**
- * 用户Mapper
+ * User mapper.
  */
 @Mapper
 public interface SysUserMapper {
@@ -32,7 +33,6 @@ public interface SysUserMapper {
 
     int deleteById(@Param("id") Long id);
 
-    // 角色管理
     int insertUserRole(@Param("userId") Long userId, @Param("roleId") Long roleId);
 
     int deleteUserRolesByUserId(@Param("userId") Long userId);
@@ -45,4 +45,6 @@ public interface SysUserMapper {
 
     @Select("SELECT * FROM courier_location WHERE courier_id = #{courierId}")
     CourierLocation findCourierLocation(@Param("courierId") Long courierId);
+
+    List<Long> findUserIdsByRoleCodes(@Param("codes") List<String> codes);
 }

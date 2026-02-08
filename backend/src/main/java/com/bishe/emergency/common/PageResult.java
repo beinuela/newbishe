@@ -6,48 +6,48 @@ import lombok.Data;
 import java.util.List;
 
 /**
- * 分页结果封装
+ * 鍒嗛〉缁撴灉灏佽
  */
 @Data
 public class PageResult<T> {
 
     /**
-     * 总记录数
+     * 鎬昏褰曟暟
      */
     private Long total;
 
     /**
-     * 数据列表
+     * 鏁版嵁鍒楄〃
      */
     private List<T> list;
 
     /**
-     * 当前页码
+     * 褰撳墠椤电爜
      */
     private Integer pageNum;
 
     /**
-     * 统一页码字段（与 pageNum 同值）
+     * 缁熶竴椤电爜瀛楁锛堜笌 pageNum 鍚屽€硷級
      */
     private Integer page;
 
     /**
-     * 每页大小
+     * 姣忛〉澶у皬
      */
     private Integer pageSize;
 
     /**
-     * 总页数
+     * 鎬婚〉鏁?
      */
     private Integer pages;
 
     /**
-     * 是否有下一页
+     * 鏄惁鏈変笅涓€椤?
      */
     private Boolean hasNextPage;
 
     /**
-     * 从PageInfo构建PageResult
+     * 浠嶱ageInfo鏋勫缓PageResult
      */
     public static <T> PageResult<T> of(PageInfo<T> pageInfo) {
         PageResult<T> result = new PageResult<>();
@@ -62,7 +62,7 @@ public class PageResult<T> {
     }
 
     /**
-     * 从列表构建PageResult
+     * 浠庡垪琛ㄦ瀯寤篜ageResult
      */
     public static <T> PageResult<T> of(List<T> list) {
         PageInfo<T> pageInfo = new PageInfo<>(list);

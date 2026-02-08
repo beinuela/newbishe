@@ -39,6 +39,17 @@
           </template>
         </el-table-column>
       </el-table>
+      <div style="margin-top: 12px; display: flex; justify-content: flex-end">
+        <el-pagination
+          v-model:current-page="pageNum"
+          v-model:page-size="pageSize"
+          :total="total"
+          :page-sizes="[10, 20, 50]"
+          layout="total, sizes, prev, pager, next"
+          @size-change="fetchData"
+          @current-change="fetchData"
+        />
+      </div>
     </el-card>
 
     <!-- 用户编辑弹窗 -->
@@ -93,6 +104,9 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { getUserList, createUser, updateUser, deleteUser, updateUserStatus, getRoles } from '../../api/user'
 
 const users = ref([])
+const total = ref(0)
+const pageNum = ref(1)
+const pageSize = ref(10)
 const loading = ref(false)
 const dialogVisible = ref(false)
 const isEdit = ref(false)
@@ -124,10 +138,11 @@ const fetchData = async () => {
   loading.value = true
   try {
     const [userRes, roleRes] = await Promise.all([
-      getUserList(),
+      getUserList(pageNum.value, pageSize.value),
       getRoles()
     ])
-    users.value = userRes.data
+    users.value = userRes.data?.list || []
+    total.value = userRes.data?.total || 0
     allRoles.value = roleRes.data
     
     // 构建角色名称映射

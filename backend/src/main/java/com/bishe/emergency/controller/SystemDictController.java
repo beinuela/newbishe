@@ -1,6 +1,8 @@
 package com.bishe.emergency.controller;
 
 import com.bishe.emergency.common.Result;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -12,12 +14,14 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 系统字典接口
+ * System dictionaries for frontend labels/tags.
  */
+@Tag(name = "System Dict")
 @RestController
 @RequestMapping("/api/system")
 public class SystemDictController {
 
+    @Operation(summary = "Get system dictionaries")
     @GetMapping("/dicts")
     @PreAuthorize("isAuthenticated()")
     public Result<Map<String, List<Map<String, Object>>>> dicts() {
@@ -48,7 +52,7 @@ public class SystemDictController {
         List<Map<String, Object>> list = new ArrayList<>();
         list.add(item("CREATED", "待派单", "info"));
         list.add(item("ASSIGNED", "已派单", "warning"));
-        list.add(item("STARTED", "配送中", ""));
+        list.add(item("STARTED", "配送中", "warning"));
         list.add(item("DELIVERED", "已送达", "success"));
         list.add(item("SIGNED", "已签收", "success"));
         return list;
@@ -65,7 +69,7 @@ public class SystemDictController {
         List<Map<String, Object>> list = new ArrayList<>();
         list.add(item("LOW_STOCK", "低库存", "danger"));
         list.add(item("EXPIRE_SOON", "临期", "warning"));
-        list.add(item("DEMAND_SURGE", "需求激增", ""));
+        list.add(item("DEMAND_SURGE", "需求激增", "danger"));
         return list;
     }
 

@@ -83,7 +83,7 @@ const rules = {
 onMounted(async () => {
   try {
     const res = await getItems()
-    items.value = res.data
+    items.value = res.data?.list || []
   } catch (e) {
     console.error(e)
   }

@@ -7,7 +7,7 @@ import org.apache.ibatis.annotations.Param;
 import java.util.List;
 
 /**
- * 定时任务运行日志Mapper
+ * 瀹氭椂浠诲姟杩愯鏃ュ織Mapper
  */
 @Mapper
 public interface JobRunLogMapper {

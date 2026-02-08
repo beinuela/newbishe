@@ -7,7 +7,7 @@ import org.apache.ibatis.annotations.Param;
 import java.util.List;
 
 /**
- * 操作日志Mapper
+ * 鎿嶄綔鏃ュ織Mapper
  */
 @Mapper
 public interface SysLogMapper {

@@ -1,7 +1,7 @@
 import request from '../utils/request'
 
-export function getUserList() {
-    return request.get('/admin/users')
+export function getUserList(pageNum = 1, pageSize = 10) {
+    return request.get('/admin/users', { params: { pageNum, pageSize } })
 }
 
 export function getUserDetail(id) {

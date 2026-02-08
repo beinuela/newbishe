@@ -4,7 +4,7 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * 系统用户实体
+ * 绯荤粺鐢ㄦ埛瀹炰綋
  */
 @Data
 public class SysUser {
@@ -13,7 +13,7 @@ public class SysUser {
     private String passwordHash;
     private String realName;
     private String phone;
-    private Integer status; // 1启用 0禁用
+    private Integer status; // 1鍚敤 0绂佺敤
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

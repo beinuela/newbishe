@@ -3,28 +3,28 @@ package com.bishe.emergency.event;
 import lombok.Getter;
 
 /**
- * 分配确认事件
+ * 鍒嗛厤纭浜嬩欢
  */
 @Getter
 public class AllocationConfirmedEvent extends BusinessEvent {
 
     /**
-     * 需求单ID
+     * 闇€姹傚崟ID
      */
     private final Long requestId;
 
     /**
-     * 申请人ID
+     * 鐢宠浜篒D
      */
     private final Long requesterId;
 
     /**
-     * 分配ID
+     * 鍒嗛厤ID
      */
     private final Long allocationId;
 
     /**
-     * 确认人ID
+     * 纭浜篒D
      */
     private final Long operatorId;
 

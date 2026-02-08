@@ -13,7 +13,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 /**
- * 物资管理服务实现
+ * 鐗╄祫绠＄悊鏈嶅姟瀹炵幇
  */
 @Service
 @RequiredArgsConstructor

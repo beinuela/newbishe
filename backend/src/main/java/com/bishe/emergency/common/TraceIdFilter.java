@@ -13,8 +13,7 @@ import java.io.IOException;
 import java.util.UUID;
 
 /**
- * 请求 TraceId 过滤器
- */
+ * 璇锋眰 TraceId 杩囨护鍣? */
 @Component
 public class TraceIdFilter extends OncePerRequestFilter {
 

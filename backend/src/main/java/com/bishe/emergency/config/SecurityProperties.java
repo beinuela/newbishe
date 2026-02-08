@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 安全相关配置
+ * 瀹夊叏鐩稿叧閰嶇疆
  */
 @Data
 @Configuration
@@ -20,8 +20,7 @@ public class SecurityProperties {
     @Data
     public static class Cors {
         /**
-         * 允许的来源列表
-         */
+         * 鍏佽鐨勬潵婧愬垪琛?         */
         private List<String> allowedOrigins = new ArrayList<>();
     }
 }

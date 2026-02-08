@@ -4,7 +4,7 @@ import com.bishe.emergency.domain.vo.DeliveryTaskVO;
 import java.util.List;
 
 /**
- * 配送服务接口
+ * 閰嶉€佹湇鍔℃帴鍙?
  */
 public interface DeliveryService {
 
@@ -19,7 +19,7 @@ public interface DeliveryService {
     void sign(Long taskId, String signRemark, Long signerId);
 
     /**
-     * 通过需求单ID进行签收
+     * 閫氳繃闇€姹傚崟ID杩涜绛炬敹
      */
     void signByRequestId(Long requestId, String signRemark, Long signerId);
 

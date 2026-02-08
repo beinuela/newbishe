@@ -2,13 +2,14 @@ package com.bishe.emergency.mapper;
 
 import com.bishe.emergency.domain.entity.SysNotification;
 import org.apache.ibatis.annotations.*;
+
 import java.util.List;
 
 @Mapper
 public interface SysNotificationMapper {
 
-    @Select("SELECT * FROM sys_notification WHERE user_id = #{userId} ORDER BY created_at DESC LIMIT #{limit}")
-    List<SysNotification> findByUserId(@Param("userId") Long userId, @Param("limit") int limit);
+    @Select("SELECT * FROM sys_notification WHERE user_id = #{userId} ORDER BY created_at DESC")
+    List<SysNotification> findByUserId(@Param("userId") Long userId);
 
     @Select("SELECT COUNT(*) FROM sys_notification WHERE user_id = #{userId} AND is_read = 0")
     int countUnread(@Param("userId") Long userId);

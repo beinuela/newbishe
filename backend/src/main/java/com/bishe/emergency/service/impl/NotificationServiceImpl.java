@@ -2,6 +2,7 @@ package com.bishe.emergency.service.impl;
 
 import com.bishe.emergency.domain.entity.SysNotification;
 import com.bishe.emergency.mapper.SysNotificationMapper;
+import com.bishe.emergency.mapper.SysUserMapper;
 import com.bishe.emergency.service.NotificationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -14,7 +15,7 @@ import java.util.List;
 public class NotificationServiceImpl implements NotificationService {
 
     private final SysNotificationMapper notificationMapper;
-    private final com.bishe.emergency.mapper.SysUserMapper userMapper;
+    private final SysUserMapper userMapper;
 
     private Long getCurrentUserId() {
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
@@ -22,8 +23,8 @@ public class NotificationServiceImpl implements NotificationService {
     }
 
     @Override
-    public List<SysNotification> getMyNotifications(int limit) {
-        return notificationMapper.findByUserId(getCurrentUserId(), limit);
+    public List<SysNotification> getMyNotifications() {
+        return notificationMapper.findByUserId(getCurrentUserId());
     }
 
     @Override

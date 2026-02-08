@@ -4,7 +4,7 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * 仓库实体
+ * 浠撳簱瀹炰綋
  */
 @Data
 public class Warehouse {
@@ -13,6 +13,6 @@ public class Warehouse {
     private Long locationId;
     private String contactName;
     private String contactPhone;
-    private Integer status; // 1启用 0禁用
+    private Integer status; // 1鍚敤 0绂佺敤
     private LocalDateTime createdAt;
 }

@@ -42,7 +42,7 @@
         SELECT * FROM warning WHERE uniq_key = #{uniqKey} AND status = #{status} LIMIT 1
     </select>
     
-    <!-- findList别名，与findAll相同 -->
+    <!-- findList鍒悕锛屼笌findAll鐩稿悓 -->
     <select id="findList" resultType="com.bishe.emergency.domain.vo.WarningVO">
         SELECT w.id, w.type, w.level, w.warehouse_id, wh.name AS warehouse_name,
                w.item_id, i.name AS item_name, w.item_batch_id, b.batch_no,
