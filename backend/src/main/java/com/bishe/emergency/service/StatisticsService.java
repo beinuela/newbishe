@@ -28,7 +28,7 @@ public interface StatisticsService {
     /**
      * 检测需求激增
      */
-    void detectDemandSurge();
+    JobExecutionStatVO detectDemandSurge();
 
     /**
      * 获取满足率统计

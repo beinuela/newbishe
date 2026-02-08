@@ -4,6 +4,7 @@ import com.bishe.emergency.config.BusinessProperties;
 import com.bishe.emergency.domain.entity.Item;
 import com.bishe.emergency.domain.entity.ItemBatch;
 import com.bishe.emergency.domain.entity.Warning;
+import com.bishe.emergency.domain.vo.JobExecutionStatVO;
 import com.bishe.emergency.domain.vo.WarningVO;
 import com.bishe.emergency.mapper.ItemMapper;
 import com.bishe.emergency.mapper.StockMapper;
@@ -35,10 +36,11 @@ public class WarningServiceImpl implements WarningService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void detectLowStock() {
+    public JobExecutionStatVO detectLowStock() {
         log.info("Detect low stock warnings...");
 
         List<Map<String, Object>> stockSummary = stockMapper.findStockSummaryByWarehouseItem();
+        int createdCount = 0;
 
         for (Map<String, Object> row : stockSummary) {
             Long warehouseId = ((Number) row.get("warehouseId")).longValue();
@@ -65,6 +67,7 @@ public class WarningServiceImpl implements WarningService {
                     warning.setStatus("OPEN");
                     warning.setUniqKey(uniqKey);
                     warningMapper.insert(warning);
+                    createdCount++;
 
                     log.info("Low stock warning created: warehouseId={}, itemId={}, available={}, safety={}",
                             warehouseId, itemId, totalAvailable, item.getSafetyStock());
@@ -73,17 +76,19 @@ public class WarningServiceImpl implements WarningService {
         }
 
         log.info("Low stock detection finished.");
+        return new JobExecutionStatVO(stockSummary.size(), createdCount);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void detectExpiring() {
+    public JobExecutionStatVO detectExpiring() {
         log.info("Detect expiring stock warnings...");
 
         int nearExpiryDays = businessProperties.getAllocation().getNearExpiryDays();
         LocalDate threshold = LocalDate.now().plusDays(nearExpiryDays);
 
         List<Map<String, Object>> expiringBatches = stockMapper.findExpiringBatches(threshold);
+        int createdCount = 0;
 
         for (Map<String, Object> row : expiringBatches) {
             Long warehouseId = ((Number) row.get("warehouseId")).longValue();
@@ -118,6 +123,7 @@ public class WarningServiceImpl implements WarningService {
                 warning.setStatus("OPEN");
                 warning.setUniqKey(uniqKey);
                 warningMapper.insert(warning);
+                createdCount++;
 
                 log.info("Expiring warning created: batchId={}, expireDate={}, daysLeft={}",
                         batchId, expireDate, daysLeft);
@@ -125,6 +131,7 @@ public class WarningServiceImpl implements WarningService {
         }
 
         log.info("Expiring detection finished.");
+        return new JobExecutionStatVO(expiringBatches.size(), createdCount);
     }
 
     @Override

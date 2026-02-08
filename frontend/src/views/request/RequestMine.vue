@@ -18,11 +18,12 @@
         <el-form-item label="状态筛选">
           <el-select v-model="filters.status" placeholder="全部状态" clearable style="width: 160px">
             <el-option label="全部" value="" />
-            <el-option label="草稿" value="DRAFT" />
-            <el-option label="待审批" value="PENDING" />
-            <el-option label="已批准" value="APPROVED" />
-            <el-option label="已拒绝" value="REJECTED" />
-            <el-option label="已完成" value="COMPLETED" />
+            <el-option
+              v-for="item in dictStore.requestStatus"
+              :key="item.code"
+              :label="item.label"
+              :value="item.code"
+            />
           </el-select>
         </el-form-item>
         <el-form-item>
@@ -146,8 +147,10 @@ import {
   Clock, SuccessFilled, CircleClose, Select, CircleCheck
 } from '@element-plus/icons-vue'
 import request from '../../utils/request'
+import { useDictStore } from '../../stores/dict'
 
 const router = useRouter()
+const dictStore = useDictStore()
 const loading = ref(false)
 const requests = ref([])
 const total = ref(0)
@@ -164,24 +167,16 @@ const pagination = reactive({
 const getStatusIcon = (status) => {
   const icons = {
     'DRAFT': Document,
-    'PENDING': Clock,
+    'SUBMITTED': Clock,
     'APPROVED': SuccessFilled,
     'REJECTED': CircleClose,
-    'COMPLETED': CircleCheck
+    'SIGNED': CircleCheck,
+    'CLOSED': CircleCheck
   }
   return icons[status] || Document
 }
 
-const getStatusText = (status) => {
-  const texts = {
-    'DRAFT': '草稿',
-    'PENDING': '待审批',
-    'APPROVED': '已批准',
-    'REJECTED': '已拒绝',
-    'COMPLETED': '已完成'
-  }
-  return texts[status] || status
-}
+const getStatusText = (status) => dictStore.getRequestStatusLabel(status)
 
 const loadData = async () => {
   loading.value = true
@@ -213,7 +208,7 @@ const resetFilters = () => {
 }
 
 const viewDetail = (id) => {
-  router.push(`/request/detail/${id}`)
+  router.push(`/request/${id}`)
 }
 
 const submitRequest = async (id) => {
@@ -235,7 +230,7 @@ const submitRequest = async (id) => {
 }
 
 onMounted(() => {
-  loadData()
+  dictStore.loadDicts().finally(loadData)
 })
 </script>
 

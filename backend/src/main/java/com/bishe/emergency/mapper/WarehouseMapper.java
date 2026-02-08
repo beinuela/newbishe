@@ -22,6 +22,8 @@ public interface WarehouseMapper {
 
     int deleteById(@Param("id") Long id);
 
+    int countByLocationId(@Param("locationId") Long locationId);
+
     // 地点
     List<Location> findAllLocations();
 

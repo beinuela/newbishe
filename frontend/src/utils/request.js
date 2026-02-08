@@ -25,8 +25,10 @@ request.interceptors.request.use(
 request.interceptors.response.use(
     response => {
         const res = response.data
-        if (res.code !== '200') {
-            ElMessage.error(res.message || '请求失败')
+        const ok = String(res.code) === '200'
+        if (!ok) {
+            const trace = res.traceId ? ` [TraceId: ${res.traceId}]` : ''
+            ElMessage.error((res.message || '请求失败') + trace)
             return Promise.reject(new Error(res.message))
         }
         return res
@@ -36,13 +38,16 @@ request.interceptors.response.use(
         const data = error.response?.data
 
         if (status === 401) {
-            ElMessage.error('登录已过期，请重新登录')
+            const trace = data?.traceId ? ` [TraceId: ${data.traceId}]` : ''
+            ElMessage.error('登录已过期，请重新登录' + trace)
             localStorage.removeItem('token')
             router.push('/login')
         } else if (status === 403) {
-            ElMessage.error('无权限访问')
+            const trace = data?.traceId ? ` [TraceId: ${data.traceId}]` : ''
+            ElMessage.error('无权限访问' + trace)
         } else {
-            ElMessage.error(data?.message || '网络请求失败')
+            const trace = data?.traceId ? ` [TraceId: ${data.traceId}]` : ''
+            ElMessage.error((data?.message || '网络请求失败') + trace)
         }
 
         return Promise.reject(error)

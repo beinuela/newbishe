@@ -5,6 +5,7 @@ import com.bishe.emergency.common.ErrorCode;
 import com.bishe.emergency.common.PageResult;
 import com.bishe.emergency.domain.dto.RequestAuditDTO;
 import com.bishe.emergency.domain.dto.RequestCreateDTO;
+import com.bishe.emergency.domain.entity.Location;
 import com.bishe.emergency.domain.entity.Request;
 import com.bishe.emergency.domain.entity.RequestAudit;
 import com.bishe.emergency.domain.entity.RequestItem;
@@ -12,7 +13,9 @@ import com.bishe.emergency.domain.enums.RequestStatus;
 import com.bishe.emergency.domain.vo.RequestItemVO;
 import com.bishe.emergency.domain.vo.RequestVO;
 import com.bishe.emergency.event.RequestStatusChangedEvent;
+import com.bishe.emergency.mapper.LocationMapper;
 import com.bishe.emergency.mapper.RequestMapper;
+import com.bishe.emergency.mapper.StockMapper;
 import com.bishe.emergency.service.RequestService;
 import com.github.pagehelper.PageHelper;
 import lombok.RequiredArgsConstructor;
@@ -30,11 +33,21 @@ import java.util.List;
 public class RequestServiceImpl implements RequestService {
 
     private final RequestMapper requestMapper;
+    private final LocationMapper locationMapper;
+    private final StockMapper stockMapper;
     private final ApplicationEventPublisher eventPublisher;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long createDraft(RequestCreateDTO dto, Long requesterId) {
+        Location location = locationMapper.findById(dto.getRequesterLocationId());
+        if (location == null) {
+            throw new BizException(ErrorCode.BIZ_4004, "申领地点不存在");
+        }
+        if ("WAREHOUSE".equalsIgnoreCase(location.getType())) {
+            throw new BizException(ErrorCode.BIZ_4004, "申领地点类型不合法");
+        }
+
         // 鍒涘缓闇€姹傚崟
         Request request = new Request();
         request.setRequesterId(requesterId);
@@ -46,6 +59,10 @@ public class RequestServiceImpl implements RequestService {
 
         // 娣诲姞鐗╄祫鏄庣粏
         for (RequestCreateDTO.RequestItemDTO itemDto : dto.getItems()) {
+            Integer available = stockMapper.sumAvailableByItemId(itemDto.getItemId());
+            if (available == null || available <= 0) {
+                throw new BizException(ErrorCode.BIZ_4002, "存在无库存物资，无法提交该需求");
+            }
             RequestItem item = new RequestItem();
             item.setRequestId(request.getId());
             item.setItemId(itemDto.getItemId());
@@ -147,10 +164,25 @@ public class RequestServiceImpl implements RequestService {
         String newStatus;
 
         if ("APPROVE".equals(dto.getAction())) {
+            List<RequestItemVO> itemVOs = requestMapper.findItemsByRequestId(dto.getRequestId());
+            java.util.List<String> insufficients = new java.util.ArrayList<>();
+            for (RequestItemVO itemVO : itemVOs) {
+                Integer available = stockMapper.sumAvailableByItemId(itemVO.getItemId());
+                int avail = available == null ? 0 : available;
+                if (avail < itemVO.getQtyRequested()) {
+                    insufficients.add(String.format("%s(申请:%d, 可用:%d)",
+                            itemVO.getItemName(), itemVO.getQtyRequested(), avail));
+                }
+            }
+            if (!insufficients.isEmpty()) {
+                throw new BizException(ErrorCode.BIZ_4002,
+                        "库存不足，无法审批通过：" + String.join("；", insufficients));
+            }
+
             newStatus = RequestStatus.APPROVED.name();
             requestMapper.updateStatusWithTime(dto.getRequestId(), newStatus, "approvedAt");
 
-            // 瀹℃壒閫氳繃鏃讹紝灏嗘壒鍑嗘暟閲忚涓虹敵璇锋暟閲?
+            // 审批通过后，将批准数量设置为申请数量
             List<RequestItem> items = requestMapper.findItemEntitiesByRequestId(dto.getRequestId());
             for (RequestItem item : items) {
                 item.setQtyApproved(item.getQtyRequested());

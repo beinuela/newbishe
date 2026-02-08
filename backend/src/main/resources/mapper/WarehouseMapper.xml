@@ -28,9 +28,13 @@
         WHERE id = #{id}
     </update>
 
-    <delete id="deleteById">
-        DELETE FROM warehouse WHERE id = #{id}
-    </delete>
+    <update id="deleteById">
+        UPDATE warehouse SET status = 0 WHERE id = #{id}
+    </update>
+
+    <select id="countByLocationId" resultType="int">
+        SELECT COUNT(*) FROM warehouse WHERE location_id = #{locationId}
+    </select>
 
     <select id="findAllLocations" resultType="com.bishe.emergency.domain.entity.Location">
         SELECT * FROM location ORDER BY type, name

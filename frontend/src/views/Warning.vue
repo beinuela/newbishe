@@ -6,13 +6,20 @@
           <span class="card-header-title">⚠️ 预警中心</span>
           <div class="filter-bar">
             <el-select v-model="statusFilter" placeholder="状态筛选" clearable style="width: 120px">
-              <el-option label="待处理" value="OPEN" />
-              <el-option label="已处理" value="RESOLVED" />
+              <el-option
+                v-for="item in dictStore.warningStatus"
+                :key="item.code"
+                :label="item.label"
+                :value="item.code"
+              />
             </el-select>
             <el-select v-model="typeFilter" placeholder="类型筛选" clearable style="width: 150px">
-              <el-option label="低库存" value="LOW_STOCK" />
-              <el-option label="临期" value="EXPIRE_SOON" />
-              <el-option label="需求激增" value="DEMAND_SURGE" />
+              <el-option
+                v-for="item in dictStore.warningType"
+                :key="item.code"
+                :label="item.label"
+                :value="item.code"
+              />
             </el-select>
           </div>
         </div>
@@ -45,8 +52,8 @@
         </el-table-column>
         <el-table-column label="状态" width="100">
           <template #default="{ row }">
-            <el-tag :type="row.status === 'OPEN' ? 'danger' : 'success'">
-              {{ row.status === 'OPEN' ? '待处理' : '已处理' }}
+            <el-tag :type="dictStore.getWarningStatusTagType(row.status)">
+              {{ dictStore.getWarningStatusLabel(row.status) }}
             </el-tag>
           </template>
         </el-table-column>
@@ -65,6 +72,17 @@
           </div>
         </template>
       </el-table>
+      <div style="margin-top: 12px; display: flex; justify-content: flex-end">
+        <el-pagination
+          v-model:current-page="pageNum"
+          v-model:page-size="pageSize"
+          :total="total"
+          :page-sizes="[10, 20, 50]"
+          layout="total, sizes, prev, pager, next"
+          @size-change="fetchData"
+          @current-change="fetchData"
+        />
+      </div>
     </el-card>
   </div>
 </template>
@@ -72,36 +90,27 @@
 <script setup>
 import { ref, onMounted, watch } from 'vue'
 import { ElMessage } from 'element-plus'
+import { useDictStore } from '../stores/dict'
 import { getWarningList, resolveWarning } from '../api/business'
 
+const dictStore = useDictStore()
 const loading = ref(false)
 const list = ref([])
+const total = ref(0)
+const pageNum = ref(1)
+const pageSize = ref(10)
 const statusFilter = ref('OPEN')
 const typeFilter = ref('')
 
-const getTypeName = (type) => {
-  const map = {
-    'LOW_STOCK': '低库存',
-    'EXPIRE_SOON': '临期',
-    'DEMAND_SURGE': '需求激增'
-  }
-  return map[type] || type
-}
-
-const getTypeStyle = (type) => {
-  const map = {
-    'LOW_STOCK': 'danger',
-    'EXPIRE_SOON': 'warning',
-    'DEMAND_SURGE': ''
-  }
-  return map[type] || 'info'
-}
+const getTypeName = (type) => dictStore.getWarningTypeLabel(type)
+const getTypeStyle = (type) => dictStore.getWarningTypeTagType(type)
 
 const fetchData = async () => {
   loading.value = true
   try {
-    const res = await getWarningList(statusFilter.value, typeFilter.value)
-    list.value = res.data || []
+    const res = await getWarningList(statusFilter.value, typeFilter.value, pageNum.value, pageSize.value)
+    list.value = res.data?.list || []
+    total.value = res.data?.total || 0
   } catch (e) {
     console.error(e)
     ElMessage.error('获取预警列表失败')
@@ -123,10 +132,14 @@ const handleResolve = async (row) => {
 }
 
 watch([statusFilter, typeFilter], () => {
+  pageNum.value = 1
   fetchData()
 })
 
-onMounted(fetchData)
+onMounted(async () => {
+  await dictStore.loadDicts()
+  fetchData()
+})
 </script>
 
 <style scoped>

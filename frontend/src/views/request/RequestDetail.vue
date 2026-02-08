@@ -55,6 +55,16 @@
       </el-table>
       
       <div style="margin-top: 30px; display: flex; justify-content: center; gap: 15px">
+        <el-button
+          v-if="showSignByRequest"
+          type="success"
+          :loading="signing"
+          @click="handleSignByRequest"
+          size="large"
+          style="width: 150px"
+        >
+          按需求单签收
+        </el-button>
         <el-button @click="$router.back()" size="large" style="width: 120px">返回列表</el-button>
         <el-button type="primary" @click="handlePrint" size="large" style="width: 120px">
           <el-icon><Printer /></el-icon> 打印
@@ -65,30 +75,28 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { Document, Box, Printer } from '@element-plus/icons-vue'
-import { getRequestDetail } from '../../api/business'
+import { getRequestDetail, signDeliveryByRequestId } from '../../api/business'
+import { useUserStore } from '../../stores/user'
+import { useDictStore } from '../../stores/dict'
 
 const route = useRoute()
+const userStore = useUserStore()
+const dictStore = useDictStore()
 const loading = ref(false)
+const signing = ref(false)
 const detail = ref({ items: [] })
+const getStatusText = (status) => dictStore.getRequestStatusLabel(status)
+const getStatusType = (status) => dictStore.getRequestStatusTagType(status)
 
-const statusMap = {
-  'DRAFT': '草稿', 'SUBMITTED': '待审批', 'APPROVED': '已通过', 'REJECTED': '已驳回',
-  'ALLOCATED': '已分配', 'PICKING': '配货中', 'DELIVERING': '配送中',
-  'DELIVERED': '待签收', 'SIGNED': '已签收', 'CLOSED': '已完成'
-}
+const showSignByRequest = computed(() => {
+  return userStore.isRequester && detail.value?.status === 'DELIVERED'
+})
 
-const getStatusText = (status) => statusMap[status] || status
-const getStatusType = (status) => {
-  if (['REJECTED'].includes(status)) return 'danger'
-  if (['APPROVED', 'SIGNED', 'CLOSED'].includes(status)) return 'success'
-  if (['DELIVERING', 'DELIVERED'].includes(status)) return 'warning'
-  return 'info'
-}
-
-onMounted(async () => {
+const loadDetail = async () => {
   loading.value = true
   try {
     const res = await getRequestDetail(route.params.id)
@@ -98,10 +106,33 @@ onMounted(async () => {
   } finally {
     loading.value = false
   }
+}
+
+onMounted(async () => {
+  await dictStore.loadDicts()
+  await loadDetail()
 })
 
 const handlePrint = () => {
   window.print()
+}
+
+const handleSignByRequest = async () => {
+  try {
+    await ElMessageBox.confirm('确认按需求单完成签收并关闭流程？', '签收确认', {
+      type: 'warning'
+    })
+    signing.value = true
+    await signDeliveryByRequestId(detail.value.id, '')
+    ElMessage.success('签收成功')
+    await loadDetail()
+  } catch (e) {
+    if (e !== 'cancel') {
+      console.error(e)
+    }
+  } finally {
+    signing.value = false
+  }
 }
 </script>
 

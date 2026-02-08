@@ -1,8 +1,11 @@
 package com.bishe.emergency.service.impl;
 
+import com.bishe.emergency.common.BizException;
+import com.bishe.emergency.common.ErrorCode;
 import com.bishe.emergency.domain.dto.WarehouseDTO;
 import com.bishe.emergency.domain.entity.Location;
 import com.bishe.emergency.domain.entity.Warehouse;
+import com.bishe.emergency.mapper.RequestMapper;
 import com.bishe.emergency.mapper.WarehouseMapper;
 import com.bishe.emergency.service.WarehouseService;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +22,7 @@ import java.util.List;
 public class WarehouseServiceImpl implements WarehouseService {
 
     private final WarehouseMapper warehouseMapper;
+    private final RequestMapper requestMapper;
 
     @Override
     public List<Warehouse> getAllWarehouses() {
@@ -86,6 +90,14 @@ public class WarehouseServiceImpl implements WarehouseService {
 
     @Override
     public void deleteLocation(Long id) {
+        int warehouseRefs = warehouseMapper.countByLocationId(id);
+        if (warehouseRefs > 0) {
+            throw new BizException(ErrorCode.BIZ_4001, "Location is referenced by warehouse");
+        }
+        int requestRefs = requestMapper.countByRequesterLocationId(id);
+        if (requestRefs > 0) {
+            throw new BizException(ErrorCode.BIZ_4001, "Location is referenced by request");
+        }
         warehouseMapper.deleteLocationById(id);
     }
 }

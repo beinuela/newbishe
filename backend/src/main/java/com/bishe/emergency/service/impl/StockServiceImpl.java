@@ -4,11 +4,19 @@ import com.bishe.emergency.common.BizException;
 import com.bishe.emergency.common.ErrorCode;
 import com.bishe.emergency.domain.dto.StockInboundDTO;
 import com.bishe.emergency.domain.dto.StockOutboundDTO;
-import com.bishe.emergency.domain.entity.*;
-import com.bishe.emergency.domain.vo.StockVO;
-import com.bishe.emergency.domain.enums.RequestStatus;
+import com.bishe.emergency.domain.entity.Allocation;
+import com.bishe.emergency.domain.entity.AllocationItem;
+import com.bishe.emergency.domain.entity.ItemBatch;
+import com.bishe.emergency.domain.entity.Request;
+import com.bishe.emergency.domain.entity.Stock;
+import com.bishe.emergency.domain.entity.StockTxn;
 import com.bishe.emergency.domain.enums.AllocationStatus;
-import com.bishe.emergency.mapper.*;
+import com.bishe.emergency.domain.enums.RequestStatus;
+import com.bishe.emergency.domain.vo.StockVO;
+import com.bishe.emergency.mapper.AllocationMapper;
+import com.bishe.emergency.mapper.ItemMapper;
+import com.bishe.emergency.mapper.RequestMapper;
+import com.bishe.emergency.mapper.StockMapper;
 import com.bishe.emergency.service.StockService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -18,7 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 /**
- * 搴撳瓨鏈嶅姟瀹炵幇
+ * 库存服务实现
  */
 @Slf4j
 @Service
@@ -33,7 +41,6 @@ public class StockServiceImpl implements StockService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void inbound(StockInboundDTO dto, Long operatorId) {
-        // 鏌ユ壘鎴栧垱寤烘壒娆?
         ItemBatch batch = itemMapper.findBatchByItemAndNo(dto.getItemId(), dto.getBatchNo());
         if (batch == null) {
             batch = new ItemBatch();
@@ -46,7 +53,6 @@ public class StockServiceImpl implements StockService {
             itemMapper.insertBatch(batch);
         }
 
-        // 鏌ユ壘鎴栧垱寤哄簱瀛樿褰?
         Stock stock = stockMapper.findByWarehouseAndBatch(dto.getWarehouseId(), batch.getId());
         if (stock == null) {
             stock = new Stock();
@@ -59,7 +65,6 @@ public class StockServiceImpl implements StockService {
             stockMapper.increaseAvailable(stock.getId(), dto.getQty());
         }
 
-        // 鍐欏叆搴撴祦姘?
         StockTxn txn = new StockTxn();
         txn.setWarehouseId(dto.getWarehouseId());
         txn.setItemBatchId(batch.getId());
@@ -67,7 +72,7 @@ public class StockServiceImpl implements StockService {
         txn.setQty(dto.getQty());
         txn.setRefType("INBOUND");
         txn.setOperatorId(operatorId);
-        txn.setRemark("鍏ュ簱");
+        txn.setRemark("入库");
         stockMapper.insertTxn(txn);
     }
 
@@ -79,37 +84,48 @@ public class StockServiceImpl implements StockService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void release(Long requestId, Long operatorId) {
-        log.info("鎵ц搴撳瓨閲婃斁: requestId={}, operatorId={}", requestId, operatorId);
+        log.info("Release reserved stock: requestId={}, operatorId={}", requestId, operatorId);
 
-        // 鏌ユ壘鍒嗛厤璁板綍
+        Request request = requestMapper.findById(requestId);
+        if (request == null) {
+            throw new BizException(ErrorCode.BIZ_4005, "Resource not found");
+        }
+
+        List<StockTxn> outboundTxns = stockMapper.findTxnByRef("REQUEST_OUT", requestId);
+        if (!outboundTxns.isEmpty()) {
+            throw new BizException(ErrorCode.BIZ_4001, "Invalid status");
+        }
+
+        if (!RequestStatus.PICKING.name().equals(request.getStatus())) {
+            throw new BizException(ErrorCode.BIZ_4001, "Invalid status");
+        }
+
         Allocation allocation = allocationMapper.findActiveByRequestId(requestId);
         if (allocation == null) {
-            log.info("鏈壘鍒伴渶瑕侀噴鏀剧殑鍒嗛厤璁板綍: requestId={}", requestId);
+            log.info("No active allocation, skip release: requestId={}", requestId);
             return;
         }
 
-        // 骞傜瓑妫€鏌ワ細鍙兘閲婃斁CONFIRMED鐘舵€?
         if (!AllocationStatus.CONFIRMED.name().equals(allocation.getStatus())) {
-            log.info("鍒嗛厤鐘舵€佷笉鏄疌ONFIRMED锛岃烦杩囬噴鏀? status={}", allocation.getStatus());
+            log.info("Allocation is not CONFIRMED, skip release: allocationId={}, status={}",
+                    allocation.getId(), allocation.getStatus());
             return;
         }
 
-        // 鑾峰彇鍒嗛厤鏄庣粏骞堕€愭潯閲婃斁棰勫崰
         List<AllocationItem> items = allocationMapper.findItemsByAllocationId(allocation.getId());
         for (AllocationItem ai : items) {
-            // 鏌ユ壘搴撳瓨璁板綍
             Stock stock = stockMapper.findByWarehouseAndBatch(ai.getWarehouseId(), ai.getItemBatchId());
-            if (stock == null)
-                continue;
-
-            // 閲婃斁棰勫崰锛坮eserved鈫抋vailable锛?
-            int affected = stockMapper.releaseStock(stock.getId(), ai.getQtyAllocated());
-            if (affected == 0) {
-                log.warn("閲婃斁搴撳瓨澶辫触锛屽彲鑳藉凡琚噴鏀? stockId={}, qty={}", stock.getId(), ai.getQtyAllocated());
+            if (stock == null) {
                 continue;
             }
 
-            // 鍐橰ELEASE娴佹按
+            int affected = stockMapper.releaseStock(stock.getId(), ai.getQtyAllocated());
+            if (affected == 0) {
+                log.warn("Release skipped due to insufficient reserved qty: stockId={}, qty={}",
+                        stock.getId(), ai.getQtyAllocated());
+                continue;
+            }
+
             StockTxn txn = new StockTxn();
             txn.setWarehouseId(ai.getWarehouseId());
             txn.setItemBatchId(ai.getItemBatchId());
@@ -118,54 +134,53 @@ public class StockServiceImpl implements StockService {
             txn.setRefType("REQUEST");
             txn.setRefId(requestId);
             txn.setOperatorId(operatorId);
-            txn.setRemark("鍙栨秷/閲婃斁棰勫崰");
+            txn.setRemark("释放需求单预占库存");
             stockMapper.insertTxn(txn);
         }
 
-        // 鏇存柊鍒嗛厤鐘舵€佷负CANCELLED
         allocationMapper.updateStatus(allocation.getId(), AllocationStatus.CANCELLED.name());
-
-        // 鏇存柊闇€姹傚崟鐘舵€佸洖APPROVED锛堝彲閲嶆柊鍒嗛厤锛?
         requestMapper.updateStatus(requestId, RequestStatus.APPROVED.name());
 
-        log.info("搴撳瓨閲婃斁瀹屾垚: requestId={}", requestId);
+        log.info("Release completed: requestId={}", requestId);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void outbound(StockOutboundDTO dto, Long operatorId) {
         Long requestId = dto.getRequestId();
-        log.info("鎵ц鍑哄簱: requestId={}, operatorId={}", requestId, operatorId);
+        log.info("Outbound stock: requestId={}, operatorId={}", requestId, operatorId);
 
-        // 骞傜瓑妫€鏌ワ細妫€鏌ユ槸鍚﹀凡鏈塐UT娴佹按
+        Request request = requestMapper.findById(requestId);
+        if (request == null) {
+            throw new BizException(ErrorCode.BIZ_4005, "Resource not found");
+        }
+        if (!RequestStatus.PICKING.name().equals(request.getStatus())) {
+            throw new BizException(ErrorCode.BIZ_4001, "Invalid status");
+        }
+
         List<StockTxn> existingTxns = stockMapper.findTxnByRef("REQUEST_OUT", requestId);
         if (!existingTxns.isEmpty()) {
-            log.info("宸插瓨鍦ㄥ嚭搴撴祦姘达紝璺宠繃閲嶅鍑哄簱: requestId={}", requestId);
+            log.info("Outbound already processed, skip: requestId={}", requestId);
             return;
         }
 
-        // 鏌ユ壘鍒嗛厤璁板綍
         Allocation allocation = allocationMapper.findActiveByRequestId(requestId);
         if (allocation == null || !AllocationStatus.CONFIRMED.name().equals(allocation.getStatus())) {
             throw new BizException(ErrorCode.BIZ_4001, "Invalid status");
         }
 
-        // 鑾峰彇鍒嗛厤鏄庣粏骞堕€愭潯鍑哄簱
         List<AllocationItem> items = allocationMapper.findItemsByAllocationId(allocation.getId());
         for (AllocationItem ai : items) {
-            // 鏌ユ壘搴撳瓨璁板綍
             Stock stock = stockMapper.findByWarehouseAndBatch(ai.getWarehouseId(), ai.getItemBatchId());
             if (stock == null) {
                 throw new BizException(ErrorCode.BIZ_4002, "Stock not available");
             }
 
-            // 鍑哄簱锛坮eserved鍑忓皯锛?
             int affected = stockMapper.outboundStock(stock.getId(), ai.getQtyAllocated());
             if (affected == 0) {
                 throw new BizException(ErrorCode.BIZ_4002, "Stock not available");
             }
 
-            // 鍐橭UT娴佹按
             StockTxn txn = new StockTxn();
             txn.setWarehouseId(ai.getWarehouseId());
             txn.setItemBatchId(ai.getItemBatchId());
@@ -174,11 +189,10 @@ public class StockServiceImpl implements StockService {
             txn.setRefType("REQUEST_OUT");
             txn.setRefId(requestId);
             txn.setOperatorId(operatorId);
-            txn.setRemark(dto.getRemark() != null ? dto.getRemark() : "鍑哄簱");
+            txn.setRemark(dto.getRemark() != null ? dto.getRemark() : "需求单出库");
             stockMapper.insertTxn(txn);
         }
 
-        log.info("鍑哄簱瀹屾垚: requestId={}, itemCount={}", requestId, items.size());
+        log.info("Outbound completed: requestId={}, itemCount={}", requestId, items.size());
     }
 }
-

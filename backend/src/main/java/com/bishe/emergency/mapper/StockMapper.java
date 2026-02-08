@@ -68,6 +68,11 @@ public interface StockMapper {
     List<Stock> findByItemId(@Param("itemId") Long itemId);
 
     /**
+     * 按物资统计总可用库存（不含预占）
+     */
+    Integer sumAvailableByItemId(@Param("itemId") Long itemId);
+
+    /**
      * 获取库存总量（仪表板统计用）
      */
     Integer getTotalStock();

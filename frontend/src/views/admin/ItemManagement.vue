@@ -33,7 +33,7 @@
             <el-table-column label="操作" width="180" align="center">
               <template #default="{ row }">
                 <el-button type="primary" link @click="handleEditItem(row)">编辑</el-button>
-                <el-button type="danger" link @click="handleDeleteItem(row)">删除</el-button>
+                <el-button type="danger" link @click="handleDeleteItem(row)" :disabled="row.status === 0">停用</el-button>
               </template>
             </el-table-column>
           </el-table>
@@ -196,9 +196,9 @@ const handleEditItem = (row) => {
 }
 
 const handleDeleteItem = (row) => {
-  ElMessageBox.confirm(`确定要彻底删除物资 "${row.name}" 吗？`, '重大警告', { type: 'warning' }).then(async () => {
+  ElMessageBox.confirm(`确定要停用物资 "${row.name}" 吗？`, '提示', { type: 'warning' }).then(async () => {
     await request.delete(`/admin/items/${row.id}`)
-    ElMessage.success('物资已删除')
+    ElMessage.success('物资已停用')
     fetchItems()
   })
 }

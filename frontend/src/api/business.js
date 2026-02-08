@@ -22,8 +22,8 @@ export function getRequestsByStatus(status) {
 }
 
 // 审批相关
-export function getTodoList(keyword, priority) {
-    return request.get('/audit/todo', { params: { keyword, priority } })
+export function getTodoList(keyword, priority, pageNum = 1, pageSize = 10) {
+    return request.get('/audit/todo', { params: { keyword, priority, pageNum, pageSize } })
 }
 
 export function auditRequest(id, data) {
@@ -41,6 +41,10 @@ export function inboundStock(data) {
 
 export function getItems(categoryId, keyword) {
     return request.get('/stock/items', { params: { categoryId, keyword } })
+}
+
+export function getRequesterLocations() {
+    return request.get('/locations/requester')
 }
 
 // 分配相关
@@ -65,8 +69,8 @@ export function assignCourier(taskId, courierId) {
     return request.post(`/deliveries/${taskId}/assign`, null, { params: { courierId } })
 }
 
-export function getDeliveryList(status) {
-    return request.get('/deliveries', { params: { status } })
+export function getDeliveryList(status, pageNum = 1, pageSize = 10) {
+    return request.get('/deliveries', { params: { status, pageNum, pageSize } })
 }
 
 export function getDeliveryDetail(id) {
@@ -96,8 +100,8 @@ export function getRecommendCouriers(taskId) {
 }
 
 // 预警相关
-export function getWarningList(status, type) {
-    return request.get('/warnings', { params: { status, type } })
+export function getWarningList(status, type, pageNum = 1, pageSize = 10) {
+    return request.get('/warnings', { params: { status, type, pageNum, pageSize } })
 }
 
 export function resolveWarning(id) {
@@ -172,4 +176,21 @@ export function outboundStock(requestId, remark) {
 // 需求预测
 export function getDemandSurge() {
     return request.get('/statistics/demand-surge')
+}
+
+// 任务运行日志
+export function getJobRuns(jobName, success, pageNum = 1, pageSize = 10) {
+    const params = { pageNum, pageSize }
+    if (jobName) params.jobName = jobName
+    if (success !== null && success !== undefined && success !== '') params.success = success
+    return request.get('/admin/jobs/runs', { params })
+}
+
+export function getJobRunDetail(id) {
+    return request.get(`/admin/jobs/runs/${id}`)
+}
+
+// 系统字典
+export function getSystemDicts() {
+    return request.get('/system/dicts')
 }

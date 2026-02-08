@@ -96,8 +96,11 @@ public class SysUserServiceImpl implements SysUserService {
     @Override
     @Transactional
     public void deleteUser(Long id) {
-        userMapper.deleteUserRolesByUserId(id);
-        userMapper.deleteById(id);
+        SysUser user = userMapper.findById(id);
+        if (user == null) {
+            throw new BizException(ErrorCode.BIZ_4005, "用户不存在");
+        }
+        userMapper.updateStatus(id, 0);
     }
 
     @Override

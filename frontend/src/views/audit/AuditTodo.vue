@@ -33,6 +33,17 @@
           </div>
         </template>
       </el-table>
+      <div style="margin-top: 12px; display: flex; justify-content: flex-end">
+        <el-pagination
+          v-model:current-page="pageNum"
+          v-model:page-size="pageSize"
+          :total="total"
+          :page-sizes="[10, 20, 50]"
+          layout="total, sizes, prev, pager, next"
+          @size-change="fetchData"
+          @current-change="fetchData"
+        />
+      </div>
     </el-card>
     
     <!-- 审批弹窗 -->
@@ -61,6 +72,9 @@ import { getTodoList, auditRequest } from '../../api/business'
 const router = useRouter()
 const loading = ref(false)
 const list = ref([])
+const total = ref(0)
+const pageNum = ref(1)
+const pageSize = ref(10)
 const dialogVisible = ref(false)
 const submitting = ref(false)
 const currentRequest = ref(null)
@@ -70,10 +84,13 @@ const auditForm = reactive({ comment: '' })
 const fetchData = async () => {
   loading.value = true
   try {
-    const res = await getTodoList()
-    list.value = res.data
+    const res = await getTodoList(undefined, undefined, pageNum.value, pageSize.value)
+    list.value = res.data?.list || []
+    total.value = res.data?.total || 0
   } catch (e) {
     console.error(e)
+    list.value = []
+    total.value = 0
   } finally {
     loading.value = false
   }
@@ -97,7 +114,11 @@ const submitAudit = async () => {
       action: auditAction.value,
       comment: auditForm.comment
     })
-    ElMessage.success(auditAction.value === 'APPROVE' ? '审批通过' : '已驳回')
+    if (auditAction.value === 'APPROVE') {
+      ElMessage.success('审批通过（提示：库存会在“确认分配/出库”后更新）')
+    } else {
+      ElMessage.success('已驳回')
+    }
     dialogVisible.value = false
     fetchData()
   } catch (e) {

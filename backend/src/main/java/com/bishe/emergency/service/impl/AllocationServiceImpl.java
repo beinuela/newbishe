@@ -88,7 +88,7 @@ public class AllocationServiceImpl implements AllocationService {
 
         // 瀵规瘡涓渶姹傜墿璧勮繘琛屽垎閰?
         for (RequestItem ri : items) {
-            int remaining = ri.getQtyApproved() > 0 ? ri.getQtyApproved() : ri.getQtyRequested();
+            int remaining = ri.getQtyApproved() == null ? 0 : Math.max(ri.getQtyApproved(), 0);
             int allocated = 0;
 
             for (WarehouseWithDistance whd : warehouseList) {

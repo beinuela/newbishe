@@ -16,6 +16,28 @@
         </if>
         ORDER BY i.id
     </select>
+
+    <select id="findInStock" resultType="com.bishe.emergency.domain.vo.ItemVO">
+        SELECT i.id, i.category_id, c.name AS category_name, i.name, i.unit,
+               i.spec, i.safety_stock, i.remark, i.status
+        FROM item i
+        LEFT JOIN item_category c ON c.id = i.category_id
+        WHERE i.status = 1
+          AND EXISTS (
+            SELECT 1
+            FROM item_batch b
+            JOIN stock s ON s.item_batch_id = b.id
+            WHERE b.item_id = i.id
+              AND s.qty_available > 0
+          )
+        <if test="categoryId != null">
+            AND i.category_id = #{categoryId}
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND i.name LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+        ORDER BY i.id
+    </select>
     
     <select id="findById" resultType="com.bishe.emergency.domain.entity.Item">
         SELECT * FROM item WHERE id = #{id}
@@ -33,9 +55,9 @@
         WHERE id = #{id}
     </update>
     
-    <delete id="deleteById">
-        DELETE FROM item WHERE id = #{id}
-    </delete>
+    <update id="deleteById">
+        UPDATE item SET status = 0 WHERE id = #{id}
+    </update>
     
     <select id="findAllCategories" resultType="com.bishe.emergency.domain.entity.ItemCategory">
         SELECT * FROM item_category ORDER BY sort_order, id
@@ -56,6 +78,10 @@
     <delete id="deleteCategoryById">
         DELETE FROM item_category WHERE id = #{id}
     </delete>
+
+    <select id="countByCategoryId" resultType="int">
+        SELECT COUNT(*) FROM item WHERE category_id = #{categoryId}
+    </select>
     
     <select id="findBatchById" resultType="com.bishe.emergency.domain.entity.ItemBatch">
         SELECT * FROM item_batch WHERE id = #{id}

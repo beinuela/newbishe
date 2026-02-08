@@ -120,6 +120,10 @@
         SET qty_delivered = qty_delivered + #{qtyDelta}
         WHERE id = #{id}
     </update>
+
+    <select id="countByRequesterLocationId" resultType="int">
+        SELECT COUNT(*) FROM request WHERE requester_location_id = #{locationId}
+    </select>
     
     <insert id="insertAudit" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO request_audit(request_id, auditor_id, action, comment)

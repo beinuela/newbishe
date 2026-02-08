@@ -39,7 +39,7 @@ public class StockController {
     }
 
     @PostMapping("/inbound")
-    @PreAuthorize("hasRole('WAREHOUSE')")
+    @PreAuthorize("hasAnyRole('WAREHOUSE', 'ADMIN')")
     public Result<Void> inbound(@RequestBody @Valid StockInboundDTO dto,
             @AuthenticationPrincipal UserDetails userDetails) {
         SysUser user = userMapper.findByUsername(userDetails.getUsername());
@@ -50,8 +50,16 @@ public class StockController {
     @GetMapping("/items")
     @PreAuthorize("hasAnyRole('WAREHOUSE', 'ADMIN', 'REQUESTER')")
     public Result<List<ItemVO>> items(@RequestParam(required = false) Long categoryId,
-            @RequestParam(required = false) String keyword) {
-        List<ItemVO> list = itemMapper.findAll(categoryId, keyword);
+            @RequestParam(required = false) String keyword,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        SysUser user = userMapper.findByUsername(userDetails.getUsername());
+        List<String> roles = userMapper.findRoleCodesByUserId(user.getId());
+        boolean requesterOnly = roles.contains("REQUESTER")
+                && !roles.contains("WAREHOUSE")
+                && !roles.contains("ADMIN");
+        List<ItemVO> list = requesterOnly
+                ? itemMapper.findInStock(categoryId, keyword)
+                : itemMapper.findAll(categoryId, keyword);
         return Result.success(list);
     }
 
@@ -71,7 +79,7 @@ public class StockController {
      * 出库（按需求单批量）
      */
     @PostMapping("/outbound")
-    @PreAuthorize("hasRole('WAREHOUSE')")
+    @PreAuthorize("hasAnyRole('WAREHOUSE', 'ADMIN')")
     public Result<Void> outbound(@RequestBody @Valid StockOutboundDTO dto,
             @AuthenticationPrincipal UserDetails userDetails) {
         SysUser user = userMapper.findByUsername(userDetails.getUsername());

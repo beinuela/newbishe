@@ -9,5 +9,12 @@
     <select id="findById" resultType="com.bishe.emergency.domain.entity.Location">
         SELECT * FROM location WHERE id = #{id}
     </select>
+
+    <select id="findRequesterLocations" resultType="com.bishe.emergency.domain.entity.Location">
+        SELECT *
+        FROM location
+        WHERE type IN ('DORM', 'BUILDING', 'COMMUNITY')
+        ORDER BY type, name
+    </select>
     
 </mapper>

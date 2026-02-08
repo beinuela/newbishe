@@ -51,7 +51,7 @@
               </template>
               <el-menu-item index="/warehouse/stock">库存查询</el-menu-item>
               <el-menu-item index="/warehouse/inbound" v-if="userStore.isWarehouse">入库操作</el-menu-item>
-              <el-menu-item index="/warehouse/allocation" v-if="userStore.isWarehouse">智能分配</el-menu-item>
+              <el-menu-item index="/warehouse/allocation" v-if="userStore.isWarehouse || userStore.isAdmin">智能分配</el-menu-item>
             </el-sub-menu>
 
             <!-- 配送员菜单 -->
@@ -82,6 +82,8 @@
               <el-menu-item index="/admin/warehouses">仓库管理</el-menu-item>
               <el-menu-item index="/admin/items">物资管理</el-menu-item>
               <el-menu-item index="/admin/logs">操作日志</el-menu-item>
+              <el-menu-item index="/admin/tools">运维工具</el-menu-item>
+              <el-menu-item index="/admin/jobs">任务日志</el-menu-item>
             </el-sub-menu>
           </el-menu>
         </el-scrollbar>
@@ -195,6 +197,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '../stores/user'
+import { useDictStore } from '../stores/dict'
 import { 
   Bell, BellFilled, Moon, Sunny, Menu as IconMenu, HomeFilled, Document, Check, Box, Van, Warning, 
   DataAnalysis, Setting, User, SwitchButton, Expand, Fold 
@@ -205,9 +208,16 @@ import request from '../utils/request'
 const route = useRoute()
 const router = useRouter()
 const userStore = useUserStore()
+const dictStore = useDictStore()
 const isCollapse = ref(false)
 const activeMenu = computed(() => route.path)
-const roleNameMap = ref({})
+const roleNameMap = ref({
+  ADMIN: '管理员',
+  AUDITOR: '审批员',
+  WAREHOUSE: '仓库管理员',
+  COURIER: '配送员',
+  REQUESTER: '申领人'
+})
 
 const notifications = ref([])
 const unreadCount = ref(0)
@@ -267,20 +277,23 @@ onMounted(async () => {
     await userStore.fetchUserInfo()
   }
 
-  try {
-    const res = await request.get('/admin/roles/list')
-    const mapping = {}
-    if (res.data && Array.isArray(res.data)) {
-      res.data.forEach(r => {
-        mapping[r.code] = r.name
-      })
+  if (userStore.isAdmin) {
+    try {
+      const res = await request.get('/admin/roles/list')
+      const mapping = { ...roleNameMap.value }
+      if (res.data && Array.isArray(res.data)) {
+        res.data.forEach(r => {
+          mapping[r.code] = r.name
+        })
+      }
+      roleNameMap.value = mapping
+    } catch (e) {
+      console.error('Failed to load roles', e)
     }
-    roleNameMap.value = mapping
-  } catch (e) {
-    console.error('Failed to load roles', e)
   }
 
   fetchNotifications()
+  dictStore.loadDicts().catch(() => {})
   
   if (isDark.value) {
     document.documentElement.classList.add('dark')

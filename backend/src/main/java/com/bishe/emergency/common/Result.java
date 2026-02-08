@@ -11,9 +11,11 @@ public class Result<T> {
     private String code;
     private String message;
     private T data;
+    private String traceId;
     private LocalDateTime timestamp;
 
     public Result() {
+        this.traceId = TraceIdHolder.getOrCreate();
         this.timestamp = LocalDateTime.now();
     }
 

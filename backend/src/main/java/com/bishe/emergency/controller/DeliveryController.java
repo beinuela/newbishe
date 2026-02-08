@@ -2,6 +2,7 @@ package com.bishe.emergency.controller;
 
 import com.bishe.emergency.common.BizException;
 import com.bishe.emergency.common.ErrorCode;
+import com.bishe.emergency.common.PageResult;
 import com.bishe.emergency.common.Result;
 import com.bishe.emergency.common.annotation.Log;
 import com.bishe.emergency.domain.dto.DeliveryCreateDTO;
@@ -18,6 +19,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import com.github.pagehelper.PageHelper;
 
 import java.util.List;
 
@@ -36,7 +38,7 @@ public class DeliveryController {
 
     @Log("创建配送任务")
     @PostMapping
-    @PreAuthorize("hasRole('WAREHOUSE')")
+    @PreAuthorize("hasAnyRole('WAREHOUSE', 'ADMIN')")
     public Result<Long> create(
             @RequestParam(value = "requestId", required = false) Long requestId,
             @RequestBody(required = false) @Validated DeliveryCreateDTO body) {
@@ -68,7 +70,9 @@ public class DeliveryController {
 
     @GetMapping
     @PreAuthorize("hasAnyRole('COURIER', 'ADMIN', 'WAREHOUSE')")
-    public Result<List<DeliveryTaskVO>> list(@RequestParam(required = false) String status,
+    public Result<PageResult<DeliveryTaskVO>> list(@RequestParam(required = false) String status,
+            @RequestParam(required = false, defaultValue = "1") Integer pageNum,
+            @RequestParam(required = false, defaultValue = "10") Integer pageSize,
             @AuthenticationPrincipal UserDetails userDetails) {
         SysUser user = userMapper.findByUsername(userDetails.getUsername());
         // 配送员只能查看自己的任务
@@ -77,8 +81,9 @@ public class DeliveryController {
                 .anyMatch(a -> a.getAuthority().equals("ROLE_COURIER"))) {
             courierId = user.getId();
         }
+        PageHelper.startPage(pageNum, pageSize);
         List<DeliveryTaskVO> list = deliveryService.list(status, courierId);
-        return Result.success(list);
+        return Result.success(PageResult.of(list));
     }
 
     @GetMapping("/{id}")

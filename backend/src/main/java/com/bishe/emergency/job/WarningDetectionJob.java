@@ -1,5 +1,7 @@
 package com.bishe.emergency.job;
 
+import com.bishe.emergency.domain.vo.JobExecutionStatVO;
+import com.bishe.emergency.service.JobRunLogService;
 import com.bishe.emergency.service.StatisticsService;
 import com.bishe.emergency.service.WarningService;
 import lombok.RequiredArgsConstructor;
@@ -17,16 +19,20 @@ public class WarningDetectionJob {
 
     private final WarningService warningService;
     private final StatisticsService statisticsService;
+    private final JobRunLogService jobRunLogService;
 
     /**
      * 低库存检测 - 每小时执行一次
      */
     @Scheduled(cron = "0 0 * * * ?")
     public void detectLowStock() {
+        Long runId = jobRunLogService.start("WARNING_DETECT_LOW_STOCK");
         log.info("定时任务：开始低库存检测...");
         try {
-            warningService.detectLowStock();
+            JobExecutionStatVO stat = warningService.detectLowStock();
+            jobRunLogService.success(runId, stat.getScanCount(), stat.getOutputCount());
         } catch (Exception e) {
+            jobRunLogService.failure(runId, e);
             log.error("低库存检测失败", e);
         }
     }
@@ -36,10 +42,13 @@ public class WarningDetectionJob {
      */
     @Scheduled(cron = "0 0 1 * * ?")
     public void detectExpiring() {
+        Long runId = jobRunLogService.start("WARNING_DETECT_EXPIRING");
         log.info("定时任务：开始临期检测...");
         try {
-            warningService.detectExpiring();
+            JobExecutionStatVO stat = warningService.detectExpiring();
+            jobRunLogService.success(runId, stat.getScanCount(), stat.getOutputCount());
         } catch (Exception e) {
+            jobRunLogService.failure(runId, e);
             log.error("临期检测失败", e);
         }
     }
@@ -49,10 +58,13 @@ public class WarningDetectionJob {
      */
     @Scheduled(cron = "0 0 2 * * ?")
     public void detectDemandSurge() {
+        Long runId = jobRunLogService.start("STAT_DETECT_DEMAND_SURGE");
         log.info("定时任务：开始需求激增检测...");
         try {
-            statisticsService.detectDemandSurge();
+            JobExecutionStatVO stat = statisticsService.detectDemandSurge();
+            jobRunLogService.success(runId, stat.getScanCount(), stat.getOutputCount());
         } catch (Exception e) {
+            jobRunLogService.failure(runId, e);
             log.error("需求激增检测失败", e);
         }
     }

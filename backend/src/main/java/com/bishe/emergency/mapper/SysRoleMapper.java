@@ -22,4 +22,7 @@ public interface SysRoleMapper {
 
     @Select("SELECT * FROM sys_role WHERE code = #{code}")
     SysRole findByCode(@Param("code") String code);
+
+    @Select("SELECT COUNT(*) FROM sys_user_role ur JOIN sys_role r ON r.id = ur.role_id WHERE r.code = #{code}")
+    int countUsersByCode(@Param("code") String code);
 }

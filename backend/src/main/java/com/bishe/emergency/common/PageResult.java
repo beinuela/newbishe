@@ -27,6 +27,11 @@ public class PageResult<T> {
     private Integer pageNum;
 
     /**
+     * 统一页码字段（与 pageNum 同值）
+     */
+    private Integer page;
+
+    /**
      * 每页大小
      */
     private Integer pageSize;
@@ -49,6 +54,7 @@ public class PageResult<T> {
         result.setTotal(pageInfo.getTotal());
         result.setList(pageInfo.getList());
         result.setPageNum(pageInfo.getPageNum());
+        result.setPage(pageInfo.getPageNum());
         result.setPageSize(pageInfo.getPageSize());
         result.setPages(pageInfo.getPages());
         result.setHasNextPage(pageInfo.isHasNextPage());

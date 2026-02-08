@@ -6,6 +6,7 @@ import com.bishe.emergency.domain.vo.CourierRecommendVO;
 import com.bishe.emergency.domain.vo.DeliveryTimeStatVO;
 import com.bishe.emergency.domain.vo.ExpiryConsumptionVO;
 import com.bishe.emergency.domain.vo.FulfillmentRateVO;
+import com.bishe.emergency.domain.vo.JobExecutionStatVO;
 import com.bishe.emergency.domain.vo.StockRiskSummaryVO;
 import com.bishe.emergency.domain.vo.ItemConsumptionVO;
 import com.bishe.emergency.mapper.*;
@@ -195,7 +196,7 @@ public class StatisticsServiceImpl implements StatisticsService {
     }
 
     @Override
-    public void detectDemandSurge() {
+    public JobExecutionStatVO detectDemandSurge() {
         log.info("开始检测需求激增...");
 
         LocalDate today = LocalDate.now();
@@ -213,6 +214,7 @@ public class StatisticsServiceImpl implements StatisticsService {
                 .collect(Collectors.toMap(
                         m -> ((Number) m.get("itemId")).longValue(),
                         m -> ((Number) m.get("totalQty")).longValue()));
+        int createdCount = 0;
 
         for (Map<String, Object> recent : recentData) {
             Long itemId = ((Number) recent.get("itemId")).longValue();
@@ -241,6 +243,7 @@ public class StatisticsServiceImpl implements StatisticsService {
                     warning.setStatus("OPEN");
                     warning.setUniqKey(uniqKey);
                     warningMapper.insert(warning);
+                    createdCount++;
 
                     log.info("生成需求激增预警: itemId={}, surgeRate={}%", itemId, surgeRate * 100);
                 }
@@ -248,6 +251,7 @@ public class StatisticsServiceImpl implements StatisticsService {
         }
 
         log.info("需求激增检测完成");
+        return new JobExecutionStatVO(recentData.size(), createdCount);
     }
 
     @Override

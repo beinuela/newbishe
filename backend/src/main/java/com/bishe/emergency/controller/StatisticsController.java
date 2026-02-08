@@ -5,6 +5,7 @@ import com.bishe.emergency.domain.vo.CourierRecommendVO;
 import com.bishe.emergency.domain.vo.DeliveryTimeStatVO;
 import com.bishe.emergency.domain.vo.ExpiryConsumptionVO;
 import com.bishe.emergency.domain.vo.FulfillmentRateVO;
+import com.bishe.emergency.domain.vo.JobExecutionStatVO;
 import com.bishe.emergency.domain.vo.StockRiskSummaryVO;
 import com.bishe.emergency.domain.vo.ItemConsumptionVO;
 import com.bishe.emergency.domain.vo.WarningVO;
@@ -56,9 +57,9 @@ public class StatisticsController {
      */
     @PostMapping("/detect-demand-surge")
     @PreAuthorize("hasRole('ADMIN')")
-    public Result<Void> detectDemandSurge() {
-        statisticsService.detectDemandSurge();
-        return Result.success();
+    public Result<JobExecutionStatVO> detectDemandSurge() {
+        JobExecutionStatVO stat = statisticsService.detectDemandSurge();
+        return Result.success(stat);
     }
 
     /**

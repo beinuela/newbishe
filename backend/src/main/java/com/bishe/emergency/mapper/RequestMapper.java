@@ -32,6 +32,8 @@ public interface RequestMapper {
     int updateStatusWithTime(@Param("id") Long id, @Param("status") String status,
             @Param("timeField") String timeField);
 
+    int countByRequesterLocationId(@Param("locationId") Long locationId);
+
     // 明细
     List<RequestItemVO> findItemsByRequestId(@Param("requestId") Long requestId);
 

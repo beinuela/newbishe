@@ -115,6 +115,13 @@
           AND s.qty_available > 0
         ORDER BY IFNULL(b.expire_date, '9999-12-31') ASC
     </select>
+
+    <select id="sumAvailableByItemId" resultType="java.lang.Integer">
+        SELECT COALESCE(SUM(s.qty_available), 0)
+        FROM stock s
+        JOIN item_batch b ON b.id = s.item_batch_id
+        WHERE b.item_id = #{itemId}
+    </select>
     
     <!-- 获取库存总量（仪表板统计用） -->
     <select id="getTotalStock" resultType="java.lang.Integer">

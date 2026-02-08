@@ -27,7 +27,7 @@
             <el-table-column label="操作" width="180" align="center">
               <template #default="{ row }">
                 <el-button type="primary" link @click="handleEdit(row)">编辑</el-button>
-                <el-button type="danger" link @click="handleDelete(row)">删除</el-button>
+                <el-button type="danger" link @click="handleDelete(row)" :disabled="row.status === 0">停用</el-button>
               </template>
             </el-table-column>
           </el-table>
@@ -219,11 +219,11 @@ const handleEditLocation = (row) => {
 }
 
 const handleDelete = (row) => {
-  ElMessageBox.confirm(`确定要删除仓库 "${row.name}" 吗？`, '警告', {
+  ElMessageBox.confirm(`确定要停用仓库 "${row.name}" 吗？`, '警告', {
     type: 'warning'
   }).then(async () => {
     await request.delete(`/admin/warehouses/${row.id}`)
-    ElMessage.success('删除成功')
+    ElMessage.success('已停用')
     fetchData()
   })
 }

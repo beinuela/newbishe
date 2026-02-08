@@ -4,6 +4,7 @@ D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\domain\entity\
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\algorithm\DistanceCalculator.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\domain\entity\AllocationItem.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\domain\entity\RequestAudit.java
+D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\service\impl\JobRunLogServiceImpl.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\service\StatisticsService.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\mapper\LocationMapper.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\algorithm\SmartMultiNearFefoStrategy.java
@@ -19,6 +20,7 @@ D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\controller\Req
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\domain\vo\StockRiskSummaryVO.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\domain\entity\Request.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\domain\entity\StockTxn.java
+D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\controller\AdminJobController.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\event\RequestStatusChangedEvent.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\controller\AuthController.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\mapper\WarehouseMapper.java
@@ -51,6 +53,7 @@ D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\domain\entity\
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\PasswordGenerator.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\common\BizException.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\domain\entity\Location.java
+D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\domain\vo\JobExecutionStatVO.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\mapper\DeliveryMapper.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\controller\StatisticsController.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\controller\DashboardController.java
@@ -75,10 +78,13 @@ D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\domain\vo\Requ
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\domain\dto\RequestAuditDTO.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\domain\vo\LoginVO.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\service\impl\WarehouseServiceImpl.java
+D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\common\TraceIdFilter.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\domain\dto\StockInboundDTO.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\service\AuthService.java
+D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\common\TraceIdHolder.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\mapper\StockMapper.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\controller\WarningController.java
+D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\controller\LocationController.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\common\annotation\Log.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\domain\dto\StockOutboundDTO.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\domain\vo\ItemVO.java
@@ -87,9 +93,11 @@ D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\domain\entity\
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\service\impl\RequestServiceImpl.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\service\impl\StockServiceImpl.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\service\DashboardService.java
+D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\controller\SystemDictController.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\domain\entity\Warehouse.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\domain\vo\AllocationVO.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\service\impl\EvaluationServiceImpl.java
+D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\service\JobRunLogService.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\domain\dto\UserDTO.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\EmergencyApplication.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\service\WarningService.java
@@ -122,6 +130,7 @@ D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\domain\entity\
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\domain\dto\ChangePasswordDTO.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\domain\vo\StockVO.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\mapper\ItemMapper.java
+D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\domain\entity\JobRunLog.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\domain\vo\FulfillmentRateVO.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\service\impl\NotificationServiceImpl.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\service\impl\AuthServiceImpl.java
@@ -137,4 +146,5 @@ D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\domain\vo\Eval
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\algorithm\BaselineSingleFefoStrategy.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\domain\entity\ItemCategory.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\domain\entity\SysNotification.java
+D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\mapper\JobRunLogMapper.java
 D:\Antigravity\newbishe\backend\src\main\java\com\bishe\emergency\controller\ItemAdminController.java

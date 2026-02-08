@@ -14,4 +14,6 @@ public interface LocationMapper {
     List<Location> findAll();
 
     Location findById(@Param("id") Long id);
+
+    List<Location> findRequesterLocations();
 }

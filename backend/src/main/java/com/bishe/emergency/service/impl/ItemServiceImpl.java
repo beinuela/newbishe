@@ -1,5 +1,7 @@
 package com.bishe.emergency.service.impl;
 
+import com.bishe.emergency.common.BizException;
+import com.bishe.emergency.common.ErrorCode;
 import com.bishe.emergency.domain.entity.Item;
 import com.bishe.emergency.domain.entity.ItemCategory;
 import com.bishe.emergency.domain.vo.ItemVO;
@@ -60,6 +62,10 @@ public class ItemServiceImpl implements ItemService {
 
     @Override
     public void deleteCategory(Long id) {
+        int refs = itemMapper.countByCategoryId(id);
+        if (refs > 0) {
+            throw new BizException(ErrorCode.BIZ_4001, "Category is referenced by item");
+        }
         itemMapper.deleteCategoryById(id);
     }
 }

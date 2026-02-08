@@ -16,6 +16,8 @@ public interface ItemMapper {
 
     List<ItemVO> findAll(@Param("categoryId") Long categoryId, @Param("keyword") String keyword);
 
+    List<ItemVO> findInStock(@Param("categoryId") Long categoryId, @Param("keyword") String keyword);
+
     Item findById(@Param("id") Long id);
 
     int insert(Item item);
@@ -34,6 +36,8 @@ public interface ItemMapper {
     int updateCategory(ItemCategory category);
 
     int deleteCategoryById(@Param("id") Long id);
+
+    int countByCategoryId(@Param("categoryId") Long categoryId);
 
     // 批次
     ItemBatch findBatchById(@Param("id") Long id);

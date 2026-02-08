@@ -67,7 +67,7 @@ const routes = [
                 path: 'warehouse/allocation',
                 name: 'Allocation',
                 component: () => import('../views/warehouse/Allocation.vue'),
-                meta: { title: '智能分配', roles: ['WAREHOUSE'] }
+                meta: { title: '智能分配', roles: ['WAREHOUSE', 'ADMIN'] }
             },
             // 配送员路由
             {
@@ -118,6 +118,18 @@ const routes = [
                 name: 'LogManagement',
                 component: () => import('../views/admin/LogManagement.vue'),
                 meta: { title: '操作日志', roles: ['ADMIN'] }
+            },
+            {
+                path: 'admin/tools',
+                name: 'AdminTools',
+                component: () => import('../views/admin/Tools.vue'),
+                meta: { title: '运维工具', roles: ['ADMIN'] }
+            },
+            {
+                path: 'admin/jobs',
+                name: 'AdminJobs',
+                component: () => import('../views/admin/JobRuns.vue'),
+                meta: { title: '任务运行日志', roles: ['ADMIN'] }
             },
             // 个人中心
             {

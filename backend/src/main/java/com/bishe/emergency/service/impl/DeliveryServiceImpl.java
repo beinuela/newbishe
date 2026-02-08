@@ -4,25 +4,39 @@ import com.bishe.emergency.algorithm.DistanceCalculator;
 import com.bishe.emergency.common.BizException;
 import com.bishe.emergency.common.ErrorCode;
 import com.bishe.emergency.config.BusinessProperties;
-import com.bishe.emergency.domain.entity.*;
-import com.bishe.emergency.domain.vo.DeliveryTaskVO;
+import com.bishe.emergency.domain.dto.StockOutboundDTO;
+import com.bishe.emergency.domain.entity.Allocation;
+import com.bishe.emergency.domain.entity.AllocationItem;
+import com.bishe.emergency.domain.entity.DeliveryTask;
+import com.bishe.emergency.domain.entity.DeliveryTrace;
+import com.bishe.emergency.domain.entity.Location;
+import com.bishe.emergency.domain.entity.Request;
+import com.bishe.emergency.domain.entity.StockTxn;
+import com.bishe.emergency.domain.entity.Warehouse;
 import com.bishe.emergency.domain.enums.DeliveryStatus;
 import com.bishe.emergency.domain.enums.RequestStatus;
+import com.bishe.emergency.domain.vo.DeliveryTaskVO;
 import com.bishe.emergency.event.DeliveryStatusChangedEvent;
-import com.bishe.emergency.mapper.*;
+import com.bishe.emergency.mapper.AllocationMapper;
+import com.bishe.emergency.mapper.DeliveryMapper;
+import com.bishe.emergency.mapper.RequestMapper;
+import com.bishe.emergency.mapper.StockMapper;
+import com.bishe.emergency.mapper.WarehouseMapper;
 import com.bishe.emergency.service.DeliveryService;
+import com.bishe.emergency.service.StockService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.*;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
-/**
- * 配送服务实现
- */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -33,6 +47,7 @@ public class DeliveryServiceImpl implements DeliveryService {
     private final AllocationMapper allocationMapper;
     private final StockMapper stockMapper;
     private final WarehouseMapper warehouseMapper;
+    private final StockService stockService;
     private final ApplicationEventPublisher eventPublisher;
     private final BusinessProperties businessProperties;
 
@@ -44,26 +59,21 @@ public class DeliveryServiceImpl implements DeliveryService {
             throw new BizException(ErrorCode.BIZ_4005, "Resource not found");
         }
 
-        // 检查状态
         if (!RequestStatus.PICKING.name().equals(request.getStatus())) {
             throw new BizException(ErrorCode.BIZ_4001, "Invalid status");
         }
 
-        // 检查是否已有配送任务
         List<DeliveryTask> existingTasks = deliveryMapper.findByRequestIdList(requestId);
         if (!existingTasks.isEmpty()) {
             return existingTasks.get(0).getId();
         }
 
-        // 获取分配信息
         Allocation allocation = allocationMapper.findActiveByRequestId(requestId);
         if (allocation == null) {
             throw new BizException(ErrorCode.BIZ_4001, "Invalid status");
         }
 
         List<AllocationItem> items = allocationMapper.findItemsByAllocationId(allocation.getId());
-
-        // 按仓库分组
         Map<Long, List<AllocationItem>> warehouseGroups = items.stream()
                 .collect(Collectors.groupingBy(AllocationItem::getWarehouseId));
 
@@ -77,7 +87,6 @@ public class DeliveryServiceImpl implements DeliveryService {
             task.setWarehouseId(warehouseId);
             task.setStatus(DeliveryStatus.CREATED.name());
 
-            // 仓库到需求点的距离与预计时长
             Location requesterLoc = warehouseMapper.findLocationById(request.getRequesterLocationId());
             Warehouse wh = warehouseMapper.findById(warehouseId);
             Location whLoc = wh != null ? warehouseMapper.findLocationById(wh.getLocationId()) : null;
@@ -118,72 +127,41 @@ public class DeliveryServiceImpl implements DeliveryService {
         }
 
         deliveryMapper.updateCourier(taskId, courierId);
-        writeTrace(taskId, DeliveryStatus.ASSIGNED.name(), courierId, "分配配送员");
+        writeTrace(taskId, DeliveryStatus.ASSIGNED.name(), courierId, "ASSIGN_COURIER");
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void start(Long taskId, Long operatorId) {
-        log.info("开始配送：taskId={}, operatorId={}", taskId, operatorId);
+        log.info("Start delivery: taskId={}, operatorId={}", taskId, operatorId);
         DeliveryTask task = deliveryMapper.findById(taskId);
         if (task == null) {
-            throw new BizException(ErrorCode.BIZ_4005, "配送任务不存在");
+            throw new BizException(ErrorCode.BIZ_4005, "Resource not found");
         }
 
-        // 幂等性检查
         if (DeliveryStatus.STARTED.name().equals(task.getStatus())
                 || DeliveryStatus.DELIVERED.name().equals(task.getStatus())
                 || DeliveryStatus.SIGNED.name().equals(task.getStatus())) {
-            log.info("配送已开始或已完成，跳过: taskId={}", taskId);
+            log.info("Delivery already started/finished, skip: taskId={}", taskId);
             return;
         }
 
-        // 状态校验
         if (!DeliveryStatus.CREATED.name().equals(task.getStatus())
                 && !DeliveryStatus.ASSIGNED.name().equals(task.getStatus())) {
-            throw new BizException(ErrorCode.BIZ_4001, "当前状态无法开始配送: " + task.getStatus());
+            throw new BizException(ErrorCode.BIZ_4001, "Invalid status");
         }
 
-        // 出库（扣减预占库存）
         Request request = requestMapper.findById(task.getRequestId());
         if (request == null) {
-            log.error("配送开始失败：任务 {} 关联的需求 {} 不存在", taskId, task.getRequestId());
-            throw new BizException(ErrorCode.BIZ_4005, "关联需求不存在");
+            throw new BizException(ErrorCode.BIZ_4005, "Resource not found");
         }
 
-        Allocation allocation = allocationMapper.findActiveByRequestId(task.getRequestId());
-        if (allocation != null) {
-            List<AllocationItem> items = allocationMapper.findItemsByAllocationId(allocation.getId());
-            for (AllocationItem ai : items) {
-                // 只处理本任务所属仓库的项目
-                if (!ai.getWarehouseId().equals(task.getWarehouseId())) {
-                    continue;
-                }
-
-                Stock stock = stockMapper.findByWarehouseAndBatch(ai.getWarehouseId(), ai.getItemBatchId());
-                if (stock == null) {
-                    log.error("库存查询失败：仓库 {}, 批次 {}", ai.getWarehouseId(), ai.getItemBatchId());
-                    throw new BizException(ErrorCode.BIZ_4002, "库存异常（未找到库存记录）");
-                }
-
-                int affected = stockMapper.outboundStock(stock.getId(), ai.getQtyAllocated());
-                if (affected == 0) {
-                    log.error("出库失败：库存不足或预占不足. StockId={}, Required={}", stock.getId(), ai.getQtyAllocated());
-                    throw new BizException(ErrorCode.BIZ_4002, "库存不足或预占不足，无法出库");
-                }
-
-                // 写出库流水
-                StockTxn txn = new StockTxn();
-                txn.setWarehouseId(ai.getWarehouseId());
-                txn.setItemBatchId(ai.getItemBatchId());
-                txn.setTxnType("OUT");
-                txn.setQty(ai.getQtyAllocated());
-                txn.setRefType("REQUEST");
-                txn.setRefId(task.getRequestId());
-                txn.setOperatorId(operatorId);
-                txn.setRemark("配送出库");
-                stockMapper.insertTxn(txn);
-            }
+        List<StockTxn> outboundTxns = stockMapper.findTxnByRef("REQUEST_OUT", task.getRequestId());
+        if (outboundTxns.isEmpty()) {
+            StockOutboundDTO outboundDTO = new StockOutboundDTO();
+            outboundDTO.setRequestId(task.getRequestId());
+            outboundDTO.setRemark("AUTO_OUTBOUND_ON_START");
+            stockService.outbound(outboundDTO, operatorId);
         }
 
         String oldStatus = task.getStatus();
@@ -191,9 +169,8 @@ public class DeliveryServiceImpl implements DeliveryService {
         if (!RequestStatus.DELIVERING.name().equals(request.getStatus())) {
             requestMapper.updateStatus(task.getRequestId(), RequestStatus.DELIVERING.name());
         }
-        writeTrace(taskId, DeliveryStatus.STARTED.name(), operatorId, "配送已开始");
+        writeTrace(taskId, DeliveryStatus.STARTED.name(), operatorId, "DELIVERY_STARTED");
 
-        // 发布配送状态变更事件
         eventPublisher.publishEvent(new DeliveryStatusChangedEvent(
                 taskId,
                 task.getRequestId(),
@@ -202,7 +179,7 @@ public class DeliveryServiceImpl implements DeliveryService {
                 DeliveryStatus.STARTED.name(),
                 operatorId));
 
-        log.info("配送开始成功: taskId={}", taskId);
+        log.info("Delivery started: taskId={}", taskId);
     }
 
     @Override
@@ -213,10 +190,9 @@ public class DeliveryServiceImpl implements DeliveryService {
             throw new BizException(ErrorCode.BIZ_4005, "Resource not found");
         }
 
-        // 幂等性检查
         if (DeliveryStatus.DELIVERED.name().equals(task.getStatus())
                 || DeliveryStatus.SIGNED.name().equals(task.getStatus())) {
-            log.info("配送已完成，跳过: taskId={}", taskId);
+            log.info("Delivery already finished, skip: taskId={}", taskId);
             return;
         }
 
@@ -225,6 +201,9 @@ public class DeliveryServiceImpl implements DeliveryService {
         }
 
         Request request = requestMapper.findById(task.getRequestId());
+        if (request == null) {
+            throw new BizException(ErrorCode.BIZ_4005, "Resource not found");
+        }
         String oldStatus = task.getStatus();
 
         deliveryMapper.updateFinished(taskId);
@@ -232,9 +211,8 @@ public class DeliveryServiceImpl implements DeliveryService {
                 Arrays.asList(DeliveryStatus.DELIVERED.name(), DeliveryStatus.SIGNED.name()))) {
             requestMapper.updateStatus(task.getRequestId(), RequestStatus.DELIVERED.name());
         }
-        writeTrace(taskId, DeliveryStatus.DELIVERED.name(), operatorId, "送达");
+        writeTrace(taskId, DeliveryStatus.DELIVERED.name(), operatorId, "DELIVERED");
 
-        // 发布配送状态变更事件
         eventPublisher.publishEvent(new DeliveryStatusChangedEvent(
                 taskId,
                 task.getRequestId(),
@@ -243,7 +221,7 @@ public class DeliveryServiceImpl implements DeliveryService {
                 DeliveryStatus.DELIVERED.name(),
                 operatorId));
 
-        log.info("配送完成: taskId={}", taskId);
+        log.info("Delivery finished: taskId={}", taskId);
     }
 
     @Override
@@ -254,9 +232,8 @@ public class DeliveryServiceImpl implements DeliveryService {
             throw new BizException(ErrorCode.BIZ_4005, "Resource not found");
         }
 
-        // 幂等性检查
         if (DeliveryStatus.SIGNED.name().equals(task.getStatus())) {
-            log.info("已签收，跳过: taskId={}", taskId);
+            log.info("Already signed, skip: taskId={}", taskId);
             return;
         }
 
@@ -265,8 +242,14 @@ public class DeliveryServiceImpl implements DeliveryService {
         }
 
         Request request = requestMapper.findById(task.getRequestId());
-        String oldStatus = task.getStatus();
+        if (request == null) {
+            throw new BizException(ErrorCode.BIZ_4005, "Resource not found");
+        }
+        if (!Objects.equals(request.getRequesterId(), signerId)) {
+            throw new BizException(ErrorCode.AUTH_403, "Forbidden");
+        }
 
+        String oldStatus = task.getStatus();
         deliveryMapper.updateSigned(taskId, signRemark);
         writeTrace(taskId, DeliveryStatus.SIGNED.name(), signerId, signRemark);
 
@@ -275,7 +258,6 @@ public class DeliveryServiceImpl implements DeliveryService {
             throw new BizException(ErrorCode.BIZ_4005, "Resource not found");
         }
 
-        // 更新送达数量（按任务所属仓库累加）
         List<AllocationItem> allocItems = allocationMapper.findItemsByAllocationId(allocation.getId());
         Map<Long, Integer> deliveredByItem = new HashMap<>();
         for (AllocationItem ai : allocItems) {
@@ -292,7 +274,6 @@ public class DeliveryServiceImpl implements DeliveryService {
             requestMapper.updateStatusWithTime(task.getRequestId(), RequestStatus.CLOSED.name(), "closedAt");
         }
 
-        // 发布配送状态变更事件
         eventPublisher.publishEvent(new DeliveryStatusChangedEvent(
                 taskId,
                 task.getRequestId(),
@@ -301,27 +282,39 @@ public class DeliveryServiceImpl implements DeliveryService {
                 DeliveryStatus.SIGNED.name(),
                 signerId));
 
-        log.info("签收完成: taskId={}", taskId);
+        log.info("Sign completed: taskId={}", taskId);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void signByRequestId(Long requestId, String signRemark, Long signerId) {
-        // 通过需求单ID查找所有配送任务
+        Request request = requestMapper.findById(requestId);
+        if (request == null) {
+            throw new BizException(ErrorCode.BIZ_4005, "Resource not found");
+        }
+        if (!Objects.equals(request.getRequesterId(), signerId)) {
+            throw new BizException(ErrorCode.AUTH_403, "Forbidden");
+        }
+
         List<DeliveryTask> tasks = deliveryMapper.findByRequestIdList(requestId);
         if (tasks.isEmpty()) {
             throw new BizException(ErrorCode.BIZ_4005, "Resource not found");
         }
 
-        // 签收所有相关的配送任务
+        boolean allDeliveredOrSigned = tasks.stream().allMatch(task ->
+                DeliveryStatus.DELIVERED.name().equals(task.getStatus())
+                        || DeliveryStatus.SIGNED.name().equals(task.getStatus()));
+        if (!allDeliveredOrSigned) {
+            throw new BizException(ErrorCode.BIZ_4001, "Invalid status");
+        }
+
         for (DeliveryTask task : tasks) {
             if (DeliveryStatus.DELIVERED.name().equals(task.getStatus())) {
-                // 只签收已送达的任务
                 sign(task.getId(), signRemark, signerId);
             }
         }
 
-        log.info("通过需求单ID签收完成: requestId={}", requestId);
+        log.info("Sign by request completed: requestId={}", requestId);
     }
 
     @Override

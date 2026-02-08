@@ -4,13 +4,14 @@
       <template #header>
         <div class="card-header">
           <span class="card-header-title">🚚 配送任务管理</span>
-          <el-select v-model="statusFilter" placeholder="状态筛选" clearable style="width: 150px" @change="fetchData">
+          <el-select v-model="statusFilter" placeholder="状态筛选" clearable style="width: 150px" @change="handleStatusChange">
             <el-option label="全部" value="" />
-            <el-option label="待派单" value="CREATED" />
-            <el-option label="已派单" value="ASSIGNED" />
-            <el-option label="配送中" value="STARTED" />
-            <el-option label="已送达" value="DELIVERED" />
-            <el-option label="已签收" value="SIGNED" />
+            <el-option
+              v-for="item in dictStore.deliveryStatus"
+              :key="item.code"
+              :label="item.label"
+              :value="item.code"
+            />
           </el-select>
         </div>
       </template>
@@ -38,13 +39,40 @@
         <el-table-column label="操作" width="280" fixed="right">
           <template #default="{ row }">
             <el-button v-if="row.status === 'CREATED'" type="primary" size="small" @click="showRecommend(row)">推荐配送员</el-button>
+            <el-button
+              v-if="canStockAction && (row.status === 'CREATED' || row.status === 'ASSIGNED')"
+              type="warning"
+              size="small"
+              @click="handleOutbound(row)"
+            >
+              出库
+            </el-button>
+            <el-button
+              v-if="canStockAction && (row.status === 'CREATED' || row.status === 'ASSIGNED')"
+              type="danger"
+              plain
+              size="small"
+              @click="handleRelease(row)"
+            >
+              释放预占
+            </el-button>
             <el-button v-if="row.status === 'ASSIGNED'" type="success" size="small" @click="handleStart(row)">开始配送</el-button>
             <el-button v-if="row.status === 'STARTED'" type="warning" size="small" @click="handleFinish(row)">完成配送</el-button>
-            <el-button v-if="row.status === 'DELIVERED'" type="success" size="small" @click="handleSign(row)">签收</el-button>
             <el-button type="info" size="small" :icon="Location" @click="showMap(row)">路线图</el-button>
           </template>
         </el-table-column>
       </el-table>
+      <div style="margin-top: 12px; display: flex; justify-content: flex-end">
+        <el-pagination
+          v-model:current-page="pageNum"
+          v-model:page-size="pageSize"
+          :total="total"
+          :page-sizes="[10, 20, 50]"
+          layout="total, sizes, prev, pager, next"
+          @size-change="fetchData"
+          @current-change="fetchData"
+        />
+      </div>
     </el-card>
 
     <!-- 路线地图弹窗 -->
@@ -93,14 +121,30 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
+import { computed, ref, onMounted } from 'vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { Location, Right } from '@element-plus/icons-vue'
 import DeliveryMap from './DeliveryMap.vue'
-import { getDeliveryList, getRecommendCouriers, assignCourier, startDelivery, finishDelivery, signDelivery } from '../../api/business'
+import { useUserStore } from '../../stores/user'
+import { useDictStore } from '../../stores/dict'
+import {
+  getDeliveryList,
+  getRecommendCouriers,
+  assignCourier,
+  startDelivery,
+  finishDelivery,
+  outboundStock,
+  releaseStock
+} from '../../api/business'
 
+const userStore = useUserStore()
+const dictStore = useDictStore()
+const canStockAction = computed(() => userStore.isWarehouse || userStore.isAdmin)
 const loading = ref(false)
 const list = ref([])
+const total = ref(0)
+const pageNum = ref(1)
+const pageSize = ref(10)
 const statusFilter = ref('')
 const recommendVisible = ref(false)
 const recommendLoading = ref(false)
@@ -111,15 +155,8 @@ const mapVisible = ref(false)
 const mapLocations = ref([])
 const mapPath = ref([])
 
-const getStatusType = (status) => {
-  const map = { 'CREATED': 'info', 'ASSIGNED': 'warning', 'STARTED': '', 'DELIVERED': 'success', 'SIGNED': 'success' }
-  return map[status] || 'info'
-}
-
-const getStatusName = (status) => {
-  const map = { 'CREATED': '待派单', 'ASSIGNED': '已派单', 'STARTED': '配送中', 'DELIVERED': '已送达', 'SIGNED': '已签收' }
-  return map[status] || status
-}
+const getStatusType = (status) => dictStore.getDeliveryStatusTagType(status)
+const getStatusName = (status) => dictStore.getDeliveryStatusLabel(status)
 
 const showMap = (row) => {
   currentTask.value = row
@@ -143,8 +180,9 @@ const showMap = (row) => {
 const fetchData = async () => {
   loading.value = true
   try {
-    const res = await getDeliveryList(statusFilter.value)
-    list.value = res.data || []
+    const res = await getDeliveryList(statusFilter.value, pageNum.value, pageSize.value)
+    list.value = res.data?.list || []
+    total.value = res.data?.total || 0
   } catch (e) {
     console.error(e)
   } finally {
@@ -199,17 +237,45 @@ const handleFinish = async (row) => {
   }
 }
 
-const handleSign = async (row) => {
+const handleOutbound = async (row) => {
   try {
-    await signDelivery(row.id, '')
-    ElMessage.success('签收成功')
+    await ElMessageBox.confirm(`确认对需求单 #${row.requestId} 执行出库？`, '出库确认', {
+      type: 'warning'
+    })
+    await outboundStock(row.requestId, 'MANUAL_OUTBOUND_FROM_TASK')
+    ElMessage.success('出库成功')
     fetchData()
   } catch (e) {
-    console.error(e)
+    if (e !== 'cancel') {
+      console.error(e)
+    }
   }
 }
 
-onMounted(fetchData)
+const handleRelease = async (row) => {
+  try {
+    await ElMessageBox.confirm(`确认释放需求单 #${row.requestId} 的预占库存？`, '释放确认', {
+      type: 'warning'
+    })
+    await releaseStock(row.requestId)
+    ElMessage.success('预占已释放')
+    fetchData()
+  } catch (e) {
+    if (e !== 'cancel') {
+      console.error(e)
+    }
+  }
+}
+
+const handleStatusChange = () => {
+  pageNum.value = 1
+  fetchData()
+}
+
+onMounted(async () => {
+  await dictStore.loadDicts()
+  await fetchData()
+})
 </script>
 
 <style scoped>

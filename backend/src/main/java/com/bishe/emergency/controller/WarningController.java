@@ -1,11 +1,14 @@
 package com.bishe.emergency.controller;
 
+import com.bishe.emergency.common.PageResult;
 import com.bishe.emergency.common.Result;
 import com.bishe.emergency.common.annotation.Log;
 import com.bishe.emergency.domain.entity.SysUser;
+import com.bishe.emergency.domain.vo.JobExecutionStatVO;
 import com.bishe.emergency.domain.vo.WarningVO;
 import com.bishe.emergency.mapper.SysUserMapper;
 import com.bishe.emergency.service.WarningService;
+import com.github.pagehelper.PageHelper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -30,11 +33,14 @@ public class WarningController {
      */
     @GetMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'WAREHOUSE')")
-    public Result<List<WarningVO>> list(
+    public Result<PageResult<WarningVO>> list(
             @RequestParam(required = false) String status,
-            @RequestParam(required = false) String type) {
+            @RequestParam(required = false) String type,
+            @RequestParam(required = false, defaultValue = "1") Integer pageNum,
+            @RequestParam(required = false, defaultValue = "10") Integer pageSize) {
+        PageHelper.startPage(pageNum, pageSize);
         List<WarningVO> list = warningService.list(status, type);
-        return Result.success(list);
+        return Result.success(PageResult.of(list));
     }
 
     /**
@@ -56,9 +62,9 @@ public class WarningController {
     @Log("Detect low stock")
     @PostMapping("/detect-low-stock")
     @PreAuthorize("hasRole('ADMIN')")
-    public Result<Void> detectLowStock() {
-        warningService.detectLowStock();
-        return Result.success();
+    public Result<JobExecutionStatVO> detectLowStock() {
+        JobExecutionStatVO stat = warningService.detectLowStock();
+        return Result.success(stat);
     }
 
     /**
@@ -67,8 +73,8 @@ public class WarningController {
     @Log("Detect expiring stock")
     @PostMapping("/detect-expiring")
     @PreAuthorize("hasRole('ADMIN')")
-    public Result<Void> detectExpiring() {
-        warningService.detectExpiring();
-        return Result.success();
+    public Result<JobExecutionStatVO> detectExpiring() {
+        JobExecutionStatVO stat = warningService.detectExpiring();
+        return Result.success(stat);
     }
 }

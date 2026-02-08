@@ -170,19 +170,13 @@ import { ElMessage } from 'element-plus'
 import { 
   Plus, Delete, Box, Back, InfoFilled, Location, Warning, Clock, Document, Check
 } from '@element-plus/icons-vue'
-import { createRequest, submitRequest, getItems } from '../../api/business'
+import { createRequest, submitRequest, getItems, getRequesterLocations } from '../../api/business'
 
 const router = useRouter()
 const formRef = ref(null)
 const loading = ref(false)
 const items = ref([])
-const locations = ref([
-  { id: 2, name: '1号宿舍楼' },
-  { id: 3, name: '2号宿舍楼' },
-  { id: 4, name: '3号宿舍楼' },
-  { id: 5, name: '教学楼A' },
-  { id: 6, name: '社区服务中心' }
-])
+const locations = ref([])
 
 const form = reactive({
   requesterLocationId: null,
@@ -198,8 +192,15 @@ const rules = {
 
 onMounted(async () => {
   try {
-    const res = await getItems()
-    items.value = res.data
+    const [itemRes, locRes] = await Promise.all([
+      getItems(),
+      getRequesterLocations()
+    ])
+    items.value = itemRes.data || []
+    locations.value = locRes.data || []
+    if (!form.requesterLocationId && locations.value.length > 0) {
+      form.requesterLocationId = locations.value[0].id
+    }
   } catch (e) {
     console.error(e)
   }

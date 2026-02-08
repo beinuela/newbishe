@@ -1,6 +1,7 @@
 package com.bishe.emergency.service;
 
 import com.bishe.emergency.domain.vo.WarningVO;
+import com.bishe.emergency.domain.vo.JobExecutionStatVO;
 import java.util.List;
 
 /**
@@ -11,12 +12,12 @@ public interface WarningService {
     /**
      * 检测低库存预警
      */
-    void detectLowStock();
+    JobExecutionStatVO detectLowStock();
 
     /**
      * 检测临期预警
      */
-    void detectExpiring();
+    JobExecutionStatVO detectExpiring();
 
     /**
      * 获取预警列表
