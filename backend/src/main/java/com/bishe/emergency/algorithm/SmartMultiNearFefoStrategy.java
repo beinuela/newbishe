@@ -112,21 +112,21 @@ public class SmartMultiNearFefoStrategy implements AllocationStrategy {
                         pi.setQty(take);
                         planItems.add(pi);
 
-                        // 璁板綍鐞嗙敱
+                        // 记录理由
                         if (whIdx == 0 && !reasonCodes.contains("NEAR")) {
-                            reasons.add(String.format("杩戜粨浼樺厛锛?s锛?.1fkm锛?, whd.warehouse.getName(), whd.distanceKm));
+                            reasons.add(String.format("近仓优先：%s（%.1fkm）", whd.warehouse.getName(), whd.distanceKm));
                             reasonCodes.add("NEAR");
                         }
                         if (ss.expireDate != null && ss.expireDate.isBefore(LocalDate.now().plusDays(30))
                                 && !reasonCodes.contains("FEFO")) {
-                            reasons.add(String.format("FEFO锛氭壒娆?s灏嗕簬%s鍒版湡锛屼紭鍏堟秷鑰?, ss.batchNo, ss.expireDate));
+                            reasons.add(String.format("FEFO：批次%s将于%s到期，优先消耗", ss.batchNo, ss.expireDate));
                             reasonCodes.add("FEFO");
                         }
                     }
                 }
 
                 if (whIdx > 0 && usedWarehouses.size() > 1 && !reasonCodes.contains("MULTI_WH")) {
-                    reasons.add("澶氫粨琛ヨ冻鍓╀綑闇€姹?);
+                    reasons.add("多仓补足剩余需求");
                     reasonCodes.add("MULTI_WH");
                 }
             }
@@ -134,14 +134,14 @@ public class SmartMultiNearFefoStrategy implements AllocationStrategy {
             totalAllocated += allocated;
 
             if (allocated < requested) {
-                reasons.add("搴撳瓨涓嶈冻锛岄儴鍒嗘弧瓒?);
+                reasons.add("库存不足，部分满足");
                 reasonCodes.add("PARTIAL");
 
-                // 鐢熸垚琛ヨ揣寤鸿
+                // 生成补货建议
                 AllocationExplainVO.ActionSuggestion suggestion = new AllocationExplainVO.ActionSuggestion();
                 suggestion.setType("INBOUND");
                 suggestion.setLevel("WARN");
-                suggestion.setMessage(String.format("鐗╄祫搴撳瓨涓嶈冻锛屽缓璁ˉ璐р墺%d浠?, requested - allocated));
+                suggestion.setMessage(String.format("物资库存不足，建议补货约%d件", requested - allocated));
                 suggestions.add(suggestion);
             }
 

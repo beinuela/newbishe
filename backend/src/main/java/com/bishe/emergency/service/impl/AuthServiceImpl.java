@@ -60,7 +60,7 @@ public class AuthServiceImpl implements AuthService {
     public UserVO getCurrentUser(Long userId) {
         SysUser user = userMapper.findById(userId);
         if (user == null) {
-            throw new BizException(ErrorCode.BIZ_4005, "鐢ㄦ埛涓嶅瓨鍦?);
+            throw new BizException(ErrorCode.BIZ_4005, "用户不存在");
         }
 
         List<String> roles = userMapper.findRoleCodesByUserId(userId);

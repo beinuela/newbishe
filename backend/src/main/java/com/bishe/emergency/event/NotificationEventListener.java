@@ -102,12 +102,21 @@ public class NotificationEventListener {
             return;
         }
 
-        String title = switch (event.getWarningType()) {
-            case "LOW_STOCK" -> "低库存预警";
-            case "EXPIRE_SOON" -> "临期预警";
-            case "DEMAND_SURGE" -> "需求激增预警";
-            default -> "系统预警";
-        };
+        String title;
+        switch (event.getWarningType()) {
+            case "LOW_STOCK":
+                title = "低库存预警";
+                break;
+            case "EXPIRE_SOON":
+                title = "临期预警";
+                break;
+            case "DEMAND_SURGE":
+                title = "需求激增预警";
+                break;
+            default:
+                title = "系统预警";
+                break;
+        }
 
         String content = String.format("[Lv%d] %s", event.getWarningLevel(), event.getMessage());
 

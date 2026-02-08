@@ -4,7 +4,6 @@ import com.bishe.emergency.common.ErrorCode;
 import com.bishe.emergency.common.GlobalExceptionHandler;
 import com.bishe.emergency.common.Result;
 import com.bishe.emergency.security.JwtAuthenticationFilter;
-import com.bishe.emergency.config.SecurityProperties;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -27,7 +26,7 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Spring Security闁板秶鐤?
+ * Spring Security閰嶇�?
  */
 @Configuration
 @EnableWebSecurity
@@ -41,29 +40,29 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-                // 缁備胶鏁SRF閿涘湞WT閺冪姷濮搁幀渚婄礆
+                // 绂佺敤CSRF锛圝WT鏃犵姸鎬侊級
                 .csrf().disable()
-                // 閸氼垳鏁ORS
+                // 鍚敤CORS
                 .cors().and()
-                // 閺冪姷濮搁幀涓糴ssion
+                // 鏃犵姸鎬丼ession
                 .sessionManagement()
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 .and()
-                // 闁板秶鐤嗙拠閿嬬湴閹哄牊娼?
+                // 閰嶇疆璇锋眰鎺堟�?
                 .authorizeHttpRequests(auth -> auth
-                        // 閺€鎹愵攽閻ц缍嶉幒銉ュ經
+                        // 鏀捐鐧诲綍鎺ュ彛
                         .antMatchers("/api/auth/**").permitAll()
-                        // 閺€鎹愵攽鐠嬪啳鐦幒銉ュ經閿涘牅澶嶉弮璁圭礆
+                        // 鏀捐璋冭瘯鎺ュ彛锛堜复鏃讹級
                         .antMatchers("/api/debug/**").permitAll()
-                        // 閺€鎹愵攽闂堟瑦鈧浇绁┃?
+                        // 鏀捐闈欐€佽祫婧?
                         .antMatchers("/", "/favicon.ico", "/**/*.html", "/**/*.css", "/**/*.js").permitAll()
-                        // 閺€鎹愵攽Swagger閿涘牆顩ч弸婊€濞囬悽顭掔礆
+                        // 鏀捐Swagger锛堝鏋滀娇鐢級
                         .antMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
-                        // OPTIONS鐠囬攱鐪伴弨鎹愵攽
+                        // OPTIONS璇锋眰鏀捐
                         .antMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        // 閸忔湹绮拠閿嬬湴闂団偓鐟曚浇顓荤拠?
+                        // 鍏朵粬璇锋眰闇€瑕佽璇?
                         .anyRequest().authenticated())
-                // 瀵倸鐖舵径鍕倞
+                // 寮傚父澶勭悊
                 .exceptionHandling()
                 .authenticationEntryPoint((request, response, authException) -> {
                     GlobalExceptionHandler.writeJsonResponse(response, 401,
@@ -74,7 +73,7 @@ public class SecurityConfig {
                             Result.error(ErrorCode.AUTH_403));
                 })
                 .and()
-                // 濞ｈ濮濲WT鏉╁洦鎶ら崳?
+                // 娣诲姞JWT杩囨护鍣?
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();

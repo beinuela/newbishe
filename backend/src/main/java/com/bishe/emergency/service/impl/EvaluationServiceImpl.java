@@ -16,7 +16,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -41,7 +40,7 @@ public class EvaluationServiceImpl implements EvaluationService {
     public EvaluationResultVO evaluate(Long requestId, String algoType, boolean save) {
         Request request = requestMapper.findById(requestId);
         if (request == null) {
-            throw new BizException(ErrorCode.BIZ_4005, "闇€姹傚崟涓嶅瓨鍦?);
+            throw new BizException(ErrorCode.BIZ_4005, "需求单不存在");
         }
 
         // 鎵惧埌瀵瑰簲绛栫暐
@@ -100,7 +99,7 @@ public class EvaluationServiceImpl implements EvaluationService {
     public EvaluationResultVO getRunDetail(Long runId) {
         EvaluationRun run = evaluationMapper.findById(runId);
         if (run == null) {
-            throw new BizException(ErrorCode.BIZ_4005, "璇勪及璁板綍涓嶅瓨鍦?);
+            throw new BizException(ErrorCode.BIZ_4005, "评估记录不存在");
         }
         return convertRunToVO(run);
     }

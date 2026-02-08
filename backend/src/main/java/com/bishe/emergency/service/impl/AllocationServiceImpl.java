@@ -180,25 +180,25 @@ public class AllocationServiceImpl implements AllocationService {
             txn.setRefType("REQUEST");
             txn.setRefId(requestId);
             txn.setOperatorId(operatorId);
-            txn.setRemark("閸掑棝鍘ょ涵顔款吇妫板嫬宕?);
+            txn.setRemark("物资分配预扣库存");
             stockMapper.insertTxn(txn);
         }
 
-        // 閺囧瓨鏌婇崚鍡涘帳閻樿埖鈧?
+        // 更新分配单状态
         allocationMapper.updateStatus(allocation.getId(), AllocationStatus.CONFIRMED.name());
 
-        // 閺囧瓨鏌婇棁鈧Ч鍌滃Ц閹?
+        // 更新需求单状态
         String oldStatus = request.getStatus();
         requestMapper.updateStatus(requestId, RequestStatus.PICKING.name());
 
-        // 閸欐垵绔烽崚鍡涘帳绾喛顓绘禍瀣╂
+        // 发布分配确认事件
         eventPublisher.publishEvent(new AllocationConfirmedEvent(
                 requestId,
                 request.getRequesterId(),
                 allocation.getId(),
                 operatorId));
 
-        // 閸欐垵绔烽悩鑸碘偓浣稿綁閺囩繝绨ㄦ禒?
+        // 发布状态变更事件
         eventPublisher.publishEvent(new RequestStatusChangedEvent(
                 requestId,
                 request.getRequesterId(),
@@ -206,7 +206,7 @@ public class AllocationServiceImpl implements AllocationService {
                 RequestStatus.PICKING.name(),
                 operatorId));
 
-        log.info("閸掑棝鍘ょ涵顔款吇鐎瑰本鍨? requestId={}, allocationId={}", requestId, allocation.getId());
+        log.info("需求单确认成功, requestId={}, allocationId={}", requestId, allocation.getId());
     }
 
     @Override

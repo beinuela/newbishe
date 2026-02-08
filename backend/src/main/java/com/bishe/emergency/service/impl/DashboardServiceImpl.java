@@ -92,25 +92,25 @@ public class DashboardServiceImpl implements DashboardService {
         LocalDateTime now = LocalDateTime.now();
         LocalDateTime today = now.toLocalDate().atStartOfDay();
 
-        // 鏈€杩戝叧闂殑闇€姹?
+        // 最近关闭的需求
         List<RequestVO> closedRequests = requestMapper.findByStatus("CLOSED");
         if (closedRequests != null) {
             for (RequestVO req : closedRequests) {
                 if (req.getClosedAt() != null) {
                     String time = formatActivityTime(req.getClosedAt(), today, timeFormatter, dateFormatter);
-                    activities.add(new DashboardVO.ActivityItem(time, "闇€姹傚崟 #" + req.getId() + " 宸插畬鎴?, "REQUEST",
+                    activities.add(new DashboardVO.ActivityItem(time, "需求单 #" + req.getId() + " 已完成", "REQUEST",
                             req.getClosedAt()));
                 }
             }
         }
 
-        // 閰嶉€佷腑
+        // 配送中
         List<com.bishe.emergency.domain.vo.DeliveryTaskVO> deliveringTasks = deliveryMapper.findAll("STARTED", null);
         if (deliveringTasks != null) {
             for (com.bishe.emergency.domain.vo.DeliveryTaskVO task : deliveringTasks) {
                 if (task.getStartedAt() != null) {
                     String time = formatActivityTime(task.getStartedAt(), today, timeFormatter, dateFormatter);
-                    activities.add(new DashboardVO.ActivityItem(time, "浠诲姟 #" + task.getRequestId() + " 姝ｅ湪閰嶉€?,
+                    activities.add(new DashboardVO.ActivityItem(time, "任务 #" + task.getRequestId() + " 正在配送",
                             "DELIVERY", task.getStartedAt()));
                 }
             }
@@ -138,7 +138,7 @@ public class DashboardServiceImpl implements DashboardService {
         if (dateTime.toLocalDate().equals(today.toLocalDate())) {
             return dateTime.format(timeFormatter);
         } else if (dateTime.toLocalDate().equals(today.toLocalDate().minusDays(1))) {
-            return "鏄ㄥぉ " + dateTime.format(timeFormatter);
+            return "昨天 " + dateTime.format(timeFormatter);
         } else {
             return dateTime.format(dateFormatter);
         }

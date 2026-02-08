@@ -16,8 +16,5 @@ public class SysLog {
     private String params;
     private Long time;
     private String ip;
-    private Integer status;
-    private String errorMsg;
-    private String result;
     private LocalDateTime createdAt;
 }

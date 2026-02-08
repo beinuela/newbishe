@@ -27,45 +27,45 @@ public class WarningDetectionJob {
     @Scheduled(cron = "0 0 * * * ?")
     public void detectLowStock() {
         Long runId = jobRunLogService.start("WARNING_DETECT_LOW_STOCK");
-        log.info("瀹氭椂浠诲姟锛氬紑濮嬩綆搴撳瓨妫€娴?..");
+        log.info("定时任务：开始低库存检测...");
         try {
             JobExecutionStatVO stat = warningService.detectLowStock();
             jobRunLogService.success(runId, stat.getScanCount(), stat.getOutputCount());
         } catch (Exception e) {
             jobRunLogService.failure(runId, e);
-            log.error("浣庡簱瀛樻娴嬪け璐?, e);
+            log.error("低库存检测失败", e);
         }
     }
 
     /**
-     * 涓存湡妫€娴?- 姣忓ぉ鍑屾櫒1鐐规墽琛?
+     * 临期检测 - 每天凌晨1点执行
      */
     @Scheduled(cron = "0 0 1 * * ?")
     public void detectExpiring() {
         Long runId = jobRunLogService.start("WARNING_DETECT_EXPIRING");
-        log.info("瀹氭椂浠诲姟锛氬紑濮嬩复鏈熸娴?..");
+        log.info("定时任务：开始临期检测...");
         try {
             JobExecutionStatVO stat = warningService.detectExpiring();
             jobRunLogService.success(runId, stat.getScanCount(), stat.getOutputCount());
         } catch (Exception e) {
             jobRunLogService.failure(runId, e);
-            log.error("涓存湡妫€娴嬪け璐?, e);
+            log.error("临期检测失败", e);
         }
     }
 
     /**
-     * 闇€姹傛縺澧炴娴?- 姣忓ぉ鍑屾櫒2鐐规墽琛?
+     * 需求激增检测 - 每天凌晨2点执行
      */
     @Scheduled(cron = "0 0 2 * * ?")
     public void detectDemandSurge() {
         Long runId = jobRunLogService.start("STAT_DETECT_DEMAND_SURGE");
-        log.info("瀹氭椂浠诲姟锛氬紑濮嬮渶姹傛縺澧炴娴?..");
+        log.info("定时任务：开始需求激增检测...");
         try {
             JobExecutionStatVO stat = statisticsService.detectDemandSurge();
             jobRunLogService.success(runId, stat.getScanCount(), stat.getOutputCount());
         } catch (Exception e) {
             jobRunLogService.failure(runId, e);
-            log.error("闇€姹傛縺澧炴娴嬪け璐?, e);
+            log.error("需求激增检测失败", e);
         }
     }
 }

@@ -30,79 +30,53 @@ public class LogAspect {
     @Around("@annotation(com.bishe.emergency.common.annotation.Log)")
     public Object around(ProceedingJoinPoint point) throws Throwable {
         long beginTime = System.currentTimeMillis();
-        Object result = null;
-        Throwable exception = null;
-        try {
-        // log line omitted for encoding safety
-            result = point.proceed();
-            return result;
-        } catch (Throwable e) {
-            exception = e;
-            throw e;
-        } finally {
-        // log line omitted for encoding safety
-            long time = System.currentTimeMillis() - beginTime;
-        // log line omitted for encoding safety
-            saveSysLog(point, time, result, exception);
-        }
+        // 执行方法
+        Object result = point.proceed();
+        // 执行时长(毫秒)
+        long time = System.currentTimeMillis() - beginTime;
+        // 保存日志
+        saveSysLog(point, time);
+        return result;
     }
 
-    private void saveSysLog(ProceedingJoinPoint joinPoint, long time, Object result, Throwable exception) {
+    private void saveSysLog(ProceedingJoinPoint joinPoint, long time) {
         MethodSignature signature = (MethodSignature) joinPoint.getSignature();
         Method method = signature.getMethod();
 
         SysLog sysLog = new SysLog();
         Log logAnnotation = method.getAnnotation(Log.class);
         if (logAnnotation != null) {
-        // log line omitted for encoding safety
+            // 注解上的描述
             sysLog.setOperation(logAnnotation.value());
         }
 
-        // log line omitted for encoding safety
+        // 请求的方法名
         String className = joinPoint.getTarget().getClass().getName();
         String methodName = signature.getName();
         sysLog.setMethod(className + "." + methodName + "()");
 
-        // log line omitted for encoding safety
+        // 请求的参数
         Object[] args = joinPoint.getArgs();
         try {
             String params = objectMapper.writeValueAsString(args);
             sysLog.setParams(params);
         } catch (Exception e) {
-            sysLog.setParams("鐟欙絾鐎介崣鍌涙殶婢惰精瑙?);
-        }
-        
-        // log line omitted for encoding safety
-        if (exception != null) {
-            sysLog.setStatus(0); // 0鐞涖劎銇氭径杈Е
-            sysLog.setErrorMsg(exception.getMessage());
-        } else {
-            sysLog.setStatus(1); // 1鐞涖劎銇氶幋鎰
-            try {
-        // log line omitted for encoding safety
-                String resultJson = objectMapper.writeValueAsString(result);
-                if (resultJson.length() > 2000) {
-                    resultJson = resultJson.substring(0, 2000) + "...";
-                }
-                sysLog.setResult(resultJson);
-            } catch (Exception e) {
-        // log line omitted for encoding safety
-            }
+            sysLog.setParams("解析参数失败");
         }
 
-        // log line omitted for encoding safety
+        // 获取request
         ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
         if (attributes != null) {
             HttpServletRequest request = attributes.getRequest();
-        // log line omitted for encoding safety
+            // 设置IP地址
             sysLog.setIp(SecurityUtils.getIpAddr(request));
         }
 
-        // log line omitted for encoding safety
+        // 用户信息
         sysLog.setUsername(SecurityUtils.getCurrentUsername());
         sysLog.setTime(time);
 
-        // log line omitted for encoding safety
+        // 保存系统日志
         sysLogService.saveLog(sysLog);
     }
 }

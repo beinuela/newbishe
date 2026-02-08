@@ -4,7 +4,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 import com.bishe.emergency.common.Result;
-import com.bishe.emergency.domain.vo.CourierRecommendVO;
 import com.bishe.emergency.domain.vo.DeliveryTimeStatVO;
 import com.bishe.emergency.domain.vo.ExpiryConsumptionVO;
 import com.bishe.emergency.domain.vo.FulfillmentRateVO;
@@ -23,7 +22,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * 缁熻鎺у埗鍣?- 鍐崇瓥鏀寔鐩稿叧鎺ュ彛
+ * 统计控制�?- 决策支持相关接口
  */
 @Tag(name = "StatisticsController")
 @RestController
@@ -35,7 +34,7 @@ public class StatisticsController {
     private final WarningService warningService;
 
     /**
-     * 閰嶉€佽€楁椂缁熻锛堝惈 P50/P90锛?
+     * 配送耗时统计（含 P50/P90�?
      */
     @Operation(summary = "getDeliveryTimeStats")
     @GetMapping("/delivery-time")
@@ -48,7 +47,7 @@ public class StatisticsController {
     }
 
     /**
-     * 涓存湡娑堣€楃巼缁熻
+     * 临期消耗率统计
      */
     @Operation(summary = "getExpiryConsumption")
     @GetMapping("/expiry-consumption")
@@ -59,7 +58,7 @@ public class StatisticsController {
     }
 
     /**
-     * 鎵嬪姩瑙﹀彂闇€姹傛縺澧炴娴嬶紙娴嬭瘯鐢級
+     * 手动触发需求激增检测（测试用）
      */
     @Operation(summary = "detectDemandSurge")
     @PostMapping("/detect-demand-surge")
@@ -70,7 +69,7 @@ public class StatisticsController {
     }
 
     /**
-     * 婊¤冻鐜囩粺璁?
+     * 满足率统�?
      */
     @Operation(summary = "getFulfillmentRate")
     @GetMapping("/fulfillment-rate")
@@ -83,7 +82,7 @@ public class StatisticsController {
     }
 
     /**
-     * 搴撳瓨椋庨櫓姹囨€?
+     * 库存风险汇�?
      */
     @Operation(summary = "getStockRiskSummary")
     @GetMapping("/stock-risk")
@@ -94,7 +93,7 @@ public class StatisticsController {
     }
 
     /**
-     * 鐗╄祫娑堣€桾op
+     * 物资消耗Top
      */
     @Operation(summary = "getItemConsumptionTop")
     @GetMapping("/item-consumption")
@@ -108,7 +107,7 @@ public class StatisticsController {
     }
 
     /**
-     * 绠楁硶鑱氬悎瀵规瘮缁熻
+     * 算法聚合对比统计
      */
     @Operation(summary = "getAlgoCompareStats")
     @GetMapping("/algo-compare")
@@ -121,12 +120,12 @@ public class StatisticsController {
     }
 
     /**
-     * 闇€姹傛縺澧為璀﹀垪琛紙鍏煎鍓嶇 /statistics/demand-surge 璋冪敤锛?     */
+     * 需求激增预警列表（兼容前端 /statistics/demand-surge 调用�?     */
     @Operation(summary = "getDemandSurgeWarnings")
     @GetMapping("/demand-surge")
     @PreAuthorize("hasAnyRole('ADMIN', 'WAREHOUSE')")
     public Result<java.util.List<WarningVO>> getDemandSurgeWarnings() {
-        // 浠呰繑鍥炴縺澧炵被棰勮锛岄粯璁ゅ彇OPEN
+        // 仅返回激增类预警，默认取OPEN
         List<WarningVO> list = warningService.list("OPEN", "DEMAND_SURGE");
         return Result.success(list);
     }

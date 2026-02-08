@@ -17,7 +17,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * 鐢ㄦ埛绠＄悊鏈嶅姟瀹炵幇
+ * 用户管理服务实现
  */
 @Service
 @RequiredArgsConstructor
@@ -36,7 +36,7 @@ public class SysUserServiceImpl implements SysUserService {
     public UserVO getUserById(Long id) {
         SysUser user = userMapper.findById(id);
         if (user == null) {
-            throw new BizException(ErrorCode.BIZ_4005, "鐢ㄦ埛涓嶅瓨鍦?);
+            throw new BizException(ErrorCode.BIZ_4005, "�û�������");
         }
         return convertToVO(user);
     }
@@ -44,9 +44,9 @@ public class SysUserServiceImpl implements SysUserService {
     @Override
     @Transactional
     public void createUser(UserDTO dto) {
-        // 妫€鏌ョ敤鎴峰悕閲嶅
+        // 检查用户名重复
         if (userMapper.findByUsername(dto.getUsername()) != null) {
-            throw new BizException(ErrorCode.BIZ_4001, "鐢ㄦ埛鍚嶅凡瀛樺湪");
+            throw new BizException(ErrorCode.BIZ_4001, "用户名已存在");
         }
 
         SysUser user = new SysUser();
@@ -55,13 +55,13 @@ public class SysUserServiceImpl implements SysUserService {
         user.setPhone(dto.getPhone());
         user.setStatus(dto.getStatus() != null ? dto.getStatus() : 1);
 
-        // 榛樿瀵嗙爜鎴栬緭鍏ュ瘑鐮?
+        // 默认密码或输入密�?
         String password = dto.getPassword() != null ? dto.getPassword() : "123456";
         user.setPasswordHash(passwordEncoder.encode(password));
 
         userMapper.insert(user);
 
-        // 鍒嗛厤瑙掕壊
+        // 分配角色
         if (dto.getRoles() != null) {
             updateRoles(user.getId(), dto.getRoles());
         }
@@ -72,7 +72,7 @@ public class SysUserServiceImpl implements SysUserService {
     public void updateUser(UserDTO dto) {
         SysUser user = userMapper.findById(dto.getId());
         if (user == null) {
-            throw new BizException(ErrorCode.BIZ_4005, "鐢ㄦ埛涓嶅瓨鍦?);
+            throw new BizException(ErrorCode.BIZ_4005, "?????");
         }
 
         user.setRealName(dto.getRealName());
@@ -86,7 +86,7 @@ public class SysUserServiceImpl implements SysUserService {
 
         userMapper.update(user);
 
-        // 鏇存柊瑙掕壊
+        // 更新角色
         if (dto.getRoles() != null) {
             userMapper.deleteUserRolesByUserId(user.getId());
             updateRoles(user.getId(), dto.getRoles());
@@ -98,7 +98,7 @@ public class SysUserServiceImpl implements SysUserService {
     public void deleteUser(Long id) {
         SysUser user = userMapper.findById(id);
         if (user == null) {
-            throw new BizException(ErrorCode.BIZ_4005, "鐢ㄦ埛涓嶅瓨鍦?);
+            throw new BizException(ErrorCode.BIZ_4005, "?????");
         }
         userMapper.updateStatus(id, 0);
     }

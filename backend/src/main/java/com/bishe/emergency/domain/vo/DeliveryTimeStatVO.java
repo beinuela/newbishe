@@ -1,15 +1,14 @@
 package com.bishe.emergency.domain.vo;
 
 import lombok.Data;
-import java.math.BigDecimal;
 
 /**
- * 閰嶉€佽€楁椂缁熻VO
+ * 配送耗时统计VO
  */
 @Data
 public class DeliveryTimeStatVO {
-    private Integer avgMinutes; // 骞冲潎鑰楁椂锛堝垎閽燂級
-    private Integer p50Minutes; // 涓綅鏁帮紙50鍒嗕綅锛?
-    private Integer p90Minutes; // 90鍒嗕綅
-    private Integer sampleCount; // 鏍锋湰鏁伴噺
+    private Integer avgMinutes; // 平均耗时（分钟）
+    private Integer p50Minutes; // 中位数（50分位�?
+    private Integer p90Minutes; // 90分位
+    private Integer sampleCount; // 样本数量
 }

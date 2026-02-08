@@ -25,7 +25,7 @@ public class BaselineSingleNearestStrategy implements AllocationStrategy {
 
     @Override
     public String getAlgoName() {
-        return "鍩虹嚎-鍗曚粨鏈€杩?;
+        return "基线-单仓最近";
     }
 
     @Override
@@ -111,9 +111,9 @@ public class BaselineSingleNearestStrategy implements AllocationStrategy {
             ie.setRequestedQty(requested);
             ie.setAllocatedQty(allocated);
             List<String> reasons = new ArrayList<>();
-            reasons.add("浠呬娇鐢ㄦ渶杩戜粨搴?);
+            reasons.add("仅使用最近仓库");
             if (allocated < requested) {
-                reasons.add("鍗曚粨搴撳瓨涓嶈冻锛岄儴鍒嗘弧瓒?);
+                reasons.add("单仓库存不足，部分满足");
             }
             ie.setReasons(reasons);
             ie.setReasonCodes(Arrays.asList("SINGLE_WH", allocated < requested ? "PARTIAL" : "FULL"));
