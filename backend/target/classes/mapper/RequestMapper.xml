@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bishe.emergency.mapper.RequestMapper">
+    
+    <select id="findById" resultType="com.bishe.emergency.domain.entity.Request">
+        SELECT * FROM request WHERE id = #{id}
+    </select>
+    
+    <select id="findVOById" resultType="com.bishe.emergency.domain.vo.RequestVO">
+        SELECT r.id, r.requester_id, u.real_name AS requester_name,
+               r.requester_location_id, l.name AS location_name, l.address AS location_address,
+               r.priority, r.status, r.note,
+               r.submitted_at, r.approved_at, r.allocated_at, r.closed_at, r.created_at
+        FROM request r
+        JOIN sys_user u ON u.id = r.requester_id
+        JOIN location l ON l.id = r.requester_location_id
+        WHERE r.id = #{id}
+    </select>
+    
+    <select id="findByRequesterId" resultType="com.bishe.emergency.domain.vo.RequestVO">
+        SELECT r.id, r.requester_id, u.real_name AS requester_name,
+               r.requester_location_id, l.name AS location_name, l.address AS location_address,
+               r.priority, r.status, r.note,
+               r.submitted_at, r.approved_at, r.allocated_at, r.closed_at, r.created_at
+        FROM request r
+        JOIN sys_user u ON u.id = r.requester_id
+        JOIN location l ON l.id = r.requester_location_id
+        WHERE r.requester_id = #{requesterId}
+        <if test="status != null and status != ''">
+            AND r.status = #{status}
+        </if>
+        ORDER BY r.created_at DESC
+    </select>
+    
+    <select id="findByStatus" resultType="com.bishe.emergency.domain.vo.RequestVO">
+        SELECT r.id, r.requester_id, u.real_name AS requester_name,
+               r.requester_location_id, l.name AS location_name, l.address AS location_address,
+               r.priority, r.status, r.note,
+               r.submitted_at, r.approved_at, r.allocated_at, r.closed_at, r.created_at
+        FROM request r
+        JOIN sys_user u ON u.id = r.requester_id
+        JOIN location l ON l.id = r.requester_location_id
+        WHERE r.status = #{status}
+        ORDER BY r.priority ASC, r.created_at ASC
+    </select>
+    
+    <select id="findTodoForAuditor" resultType="com.bishe.emergency.domain.vo.RequestVO">
+        SELECT r.id, r.requester_id, u.real_name AS requester_name,
+               r.requester_location_id, l.name AS location_name, l.address AS location_address,
+               r.priority, r.status, r.note,
+               r.submitted_at, r.approved_at, r.allocated_at, r.closed_at, r.created_at
+        FROM request r
+        JOIN sys_user u ON u.id = r.requester_id
+        JOIN location l ON l.id = r.requester_location_id
+        WHERE r.status = 'SUBMITTED'
+        <if test="keyword != null and keyword != ''">
+            AND (u.real_name LIKE CONCAT('%', #{keyword}, '%') OR l.name LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="priority != null">
+            AND r.priority = #{priority}
+        </if>
+        ORDER BY r.priority ASC, r.submitted_at ASC
+    </select>
+    
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO request(requester_id, requester_location_id, priority, status, note)
+        VALUES(#{requesterId}, #{requesterLocationId}, #{priority}, #{status}, #{note})
+    </insert>
+    
+    <update id="updateStatus">
+        UPDATE request SET status = #{status} WHERE id = #{id}
+    </update>
+    
+    <update id="updateStatusWithTime">
+        UPDATE request SET status = #{status},
+        <choose>
+            <when test="timeField == 'submittedAt'">submitted_at = NOW()</when>
+            <when test="timeField == 'approvedAt'">approved_at = NOW()</when>
+            <when test="timeField == 'allocatedAt'">allocated_at = NOW()</when>
+            <when test="timeField == 'closedAt'">closed_at = NOW()</when>
+        </choose>
+        WHERE id = #{id}
+    </update>
+    
+    <select id="findItemsByRequestId" resultType="com.bishe.emergency.domain.vo.RequestItemVO">
+        SELECT ri.id, ri.item_id, i.name AS item_name, i.unit,
+               ri.qty_requested, ri.qty_approved, ri.qty_allocated, ri.qty_delivered
+        FROM request_item ri
+        JOIN item i ON i.id = ri.item_id
+        WHERE ri.request_id = #{requestId}
+    </select>
+    
+    <select id="findItemEntitiesByRequestId" resultType="com.bishe.emergency.domain.entity.RequestItem">
+        SELECT * FROM request_item WHERE request_id = #{requestId}
+    </select>
+    
+    <select id="findItemById" resultType="com.bishe.emergency.domain.entity.RequestItem">
+        SELECT * FROM request_item WHERE id = #{id}
+    </select>
+    
+    <insert id="insertItem" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO request_item(request_id, item_id, qty_requested, qty_approved, qty_allocated, qty_delivered)
+        VALUES(#{requestId}, #{itemId}, #{qtyRequested}, #{qtyApproved}, #{qtyAllocated}, #{qtyDelivered})
+    </insert>
+
+    <update id="updateItemApproved">
+        UPDATE request_item SET qty_approved = #{qtyApproved} WHERE id = #{id}
+    </update>
+    
+    <update id="updateItemAllocated">
+        UPDATE request_item SET qty_allocated = #{qtyAllocated} WHERE id = #{id}
+    </update>
+    
+    <update id="updateItemDelivered">
+        UPDATE request_item SET qty_delivered = #{qtyDelivered} WHERE id = #{id}
+    </update>
+
+    <update id="updateItemDeliveredIncrement">
+        UPDATE request_item
+        SET qty_delivered = qty_delivered + #{qtyDelta}
+        WHERE id = #{id}
+    </update>
+
+    <select id="countByRequesterLocationId" resultType="int">
+        SELECT COUNT(*) FROM request WHERE requester_location_id = #{locationId}
+    </select>
+    
+    <insert id="insertAudit" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO request_audit(request_id, auditor_id, action, comment)
+        VALUES(#{requestId}, #{auditorId}, #{action}, #{comment})
+    </insert>
+    
+    <select id="findAuditsByRequestId" resultType="com.bishe.emergency.domain.entity.RequestAudit">
+        SELECT * FROM request_audit WHERE request_id = #{requestId} ORDER BY created_at
+    </select>
+    
+</mapper>

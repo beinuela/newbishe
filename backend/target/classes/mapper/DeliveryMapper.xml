@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bishe.emergency.mapper.DeliveryMapper">
+
+    <select id="findById" resultType="com.bishe.emergency.domain.entity.DeliveryTask">
+        SELECT * FROM delivery_task WHERE id = #{id}
+    </select>
+
+    <select id="findByRequestId" resultType="com.bishe.emergency.domain.entity.DeliveryTask">
+        SELECT * FROM delivery_task WHERE request_id = #{requestId} ORDER BY created_at DESC LIMIT 1
+    </select>
+
+    <select id="findVOById" resultType="com.bishe.emergency.domain.vo.DeliveryTaskVO">
+        SELECT t.id, t.request_id, t.courier_id, u.real_name AS courier_name, u.phone AS courier_phone,
+               t.vehicle_id, v.name AS vehicle_name, v.plate_no AS vehicle_plate_no, v.capacity AS vehicle_capacity,
+               t.status, l.name AS location_name, l.address AS location_address,
+               t.planned_distance_km, t.planned_eta_min, t.planned_load, t.route_json,
+               wl.latitude AS origin_lat, wl.longitude AS origin_lng,
+               l.latitude AS dest_lat, l.longitude AS dest_lng,
+               w.name AS warehouse_name,
+               t.started_at, t.finished_at, t.signed_at, t.sign_remark, t.created_at
+        FROM delivery_task t
+        LEFT JOIN sys_user u ON u.id = t.courier_id
+        LEFT JOIN vehicle v ON v.id = t.vehicle_id
+        JOIN request r ON r.id = t.request_id
+        JOIN location l ON l.id = r.requester_location_id
+        LEFT JOIN warehouse w ON w.id = t.warehouse_id
+        LEFT JOIN location wl ON wl.id = w.location_id
+        WHERE t.id = #{id}
+    </select>
+
+    <select id="findAll" resultType="com.bishe.emergency.domain.vo.DeliveryTaskVO">
+        SELECT t.id, t.request_id, t.courier_id, u.real_name AS courier_name, u.phone AS courier_phone,
+               t.vehicle_id, v.name AS vehicle_name, v.plate_no AS vehicle_plate_no, v.capacity AS vehicle_capacity,
+               t.status, l.name AS location_name, l.address AS location_address,
+               t.planned_distance_km, t.planned_eta_min, t.planned_load, t.route_json,
+               wl.latitude AS origin_lat, wl.longitude AS origin_lng,
+               l.latitude AS dest_lat, l.longitude AS dest_lng,
+               w.name AS warehouse_name,
+               t.started_at, t.finished_at, t.signed_at, t.sign_remark, t.created_at
+        FROM delivery_task t
+        LEFT JOIN sys_user u ON u.id = t.courier_id
+        LEFT JOIN vehicle v ON v.id = t.vehicle_id
+        JOIN request r ON r.id = t.request_id
+        JOIN location l ON l.id = r.requester_location_id
+        LEFT JOIN warehouse w ON w.id = t.warehouse_id
+        LEFT JOIN location wl ON wl.id = w.location_id
+        WHERE 1=1
+        <if test="status != null and status != ''">
+            AND t.status = #{status}
+        </if>
+        <if test="courierId != null">
+            AND t.courier_id = #{courierId}
+        </if>
+        ORDER BY t.created_at DESC
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO delivery_task(request_id, warehouse_id, courier_id, vehicle_id, status, planned_distance_km, planned_eta_min, planned_load, route_json)
+        VALUES(#{requestId}, #{warehouseId}, #{courierId}, #{vehicleId}, #{status}, #{plannedDistanceKm}, #{plannedEtaMin}, #{plannedLoad}, #{routeJson})
+    </insert>
+
+    <update id="updateStatus">
+        UPDATE delivery_task SET status = #{status} WHERE id = #{id}
+    </update>
+
+    <update id="updateCourier">
+        UPDATE delivery_task SET courier_id = #{courierId}, status = 'ASSIGNED' WHERE id = #{id}
+    </update>
+
+    <update id="updateStarted">
+        UPDATE delivery_task SET status = 'STARTED', started_at = NOW() WHERE id = #{id}
+    </update>
+
+    <update id="updateFinished">
+        UPDATE delivery_task SET status = 'DELIVERED', finished_at = NOW() WHERE id = #{id}
+    </update>
+
+    <update id="updateSigned">
+        UPDATE delivery_task SET status = 'SIGNED', signed_at = NOW(), sign_remark = #{signRemark} WHERE id = #{id}
+    </update>
+
+    <select id="countByRequestId" resultType="int">
+        SELECT COUNT(*) FROM delivery_task WHERE request_id = #{requestId}
+    </select>
+
+    <select id="countByRequestIdAndStatus" resultType="int">
+        SELECT COUNT(*) FROM delivery_task WHERE request_id = #{requestId} AND status = #{status}
+    </select>
+
+    <select id="countByRequestIdAndStatusIn" resultType="int">
+        SELECT COUNT(*) FROM delivery_task
+        WHERE request_id = #{requestId}
+          AND status IN
+          <foreach collection="statuses" item="status" open="(" separator="," close=")">
+            #{status}
+          </foreach>
+    </select>
+
+    <insert id="insertTrace" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO delivery_trace(task_id, status, operator_id, remark)
+        VALUES(#{taskId}, #{status}, #{operatorId}, #{remark})
+    </insert>
+
+    <select id="findTracesByTaskId" resultType="com.bishe.emergency.domain.entity.DeliveryTrace">
+        SELECT * FROM delivery_trace WHERE task_id = #{taskId} ORDER BY created_at
+    </select>
+
+    <select id="findByRequestIdList" resultType="com.bishe.emergency.domain.entity.DeliveryTask">
+        SELECT * FROM delivery_task WHERE request_id = #{requestId} ORDER BY created_at DESC
+    </select>
+
+</mapper>

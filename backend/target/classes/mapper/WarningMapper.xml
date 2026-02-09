@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bishe.emergency.mapper.WarningMapper">
+    
+    <select id="findById" resultType="com.bishe.emergency.domain.entity.Warning">
+        SELECT * FROM warning WHERE id = #{id}
+    </select>
+    
+    <select id="findAll" resultType="com.bishe.emergency.domain.vo.WarningVO">
+        SELECT w.id, w.type, w.level, w.warehouse_id, wh.name AS warehouse_name,
+               w.item_id, i.name AS item_name, b.batch_no,
+               w.message, w.status, w.created_at, w.resolved_at
+        FROM warning w
+        LEFT JOIN warehouse wh ON wh.id = w.warehouse_id
+        LEFT JOIN item i ON i.id = w.item_id
+        LEFT JOIN item_batch b ON b.id = w.item_batch_id
+        WHERE 1=1
+        <if test="status != null and status != ''">
+            AND w.status = #{status}
+        </if>
+        <if test="type != null and type != ''">
+            AND w.type = #{type}
+        </if>
+        ORDER BY w.level ASC, w.created_at DESC
+    </select>
+    
+    <select id="findOpenByUniqKey" resultType="com.bishe.emergency.domain.entity.Warning">
+        SELECT * FROM warning WHERE uniq_key = #{uniqKey} AND status = 'OPEN' LIMIT 1
+    </select>
+    
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO warning(type, level, warehouse_id, item_id, item_batch_id, message, status, uniq_key)
+        VALUES(#{type}, #{level}, #{warehouseId}, #{itemId}, #{itemBatchId}, #{message}, #{status}, #{uniqKey})
+    </insert>
+    
+    <update id="updateResolved">
+        UPDATE warning SET status = 'RESOLVED', resolved_at = NOW(), resolved_by = #{resolvedBy}
+        WHERE id = #{id}
+    </update>
+    
+    <select id="findByUniqKeyAndStatus" resultType="com.bishe.emergency.domain.entity.Warning">
+        SELECT * FROM warning WHERE uniq_key = #{uniqKey} AND status = #{status} LIMIT 1
+    </select>
+    
+    <!-- findList鍒悕锛屼笌findAll鐩稿悓 -->
+    <select id="findList" resultType="com.bishe.emergency.domain.vo.WarningVO">
+        SELECT w.id, w.type, w.level, w.warehouse_id, wh.name AS warehouse_name,
+               w.item_id, i.name AS item_name, w.item_batch_id, b.batch_no,
+               w.message, w.status, w.uniq_key, w.created_at, w.resolved_at, w.resolved_by
+        FROM warning w
+        LEFT JOIN warehouse wh ON wh.id = w.warehouse_id
+        LEFT JOIN item i ON i.id = w.item_id
+        LEFT JOIN item_batch b ON b.id = w.item_batch_id
+        WHERE 1=1
+        <if test="status != null and status != ''">
+            AND w.status = #{status}
+        </if>
+        <if test="type != null and type != ''">
+            AND w.type = #{type}
+        </if>
+        ORDER BY w.level ASC, w.created_at DESC
+    </select>
+    
+    <update id="resolve">
+        UPDATE warning SET status = 'RESOLVED', resolved_at = NOW(), resolved_by = #{operatorId}
+        WHERE id = #{id}
+    </update>
+    
+</mapper>
