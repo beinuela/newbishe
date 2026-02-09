@@ -22,7 +22,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * 统计控制�?- 决策支持相关接口
+ * ??????- ????????
  */
 @Tag(name = "StatisticsController")
 @RestController
@@ -34,7 +34,7 @@ public class StatisticsController {
     private final WarningService warningService;
 
     /**
-     * 配送耗时统计（含 P50/P90�?
+     * ???????? P50/P90??
      */
     @Operation(summary = "getDeliveryTimeStats")
     @GetMapping("/delivery-time")
@@ -47,7 +47,7 @@ public class StatisticsController {
     }
 
     /**
-     * 临期消耗率统计
+     * ???????
      */
     @Operation(summary = "getExpiryConsumption")
     @GetMapping("/expiry-consumption")
@@ -58,7 +58,7 @@ public class StatisticsController {
     }
 
     /**
-     * 手动触发需求激增检测（测试用）
+     * ???????????????
      */
     @Operation(summary = "detectDemandSurge")
     @PostMapping("/detect-demand-surge")
@@ -69,7 +69,7 @@ public class StatisticsController {
     }
 
     /**
-     * 满足率统�?
+     * ??????
      */
     @Operation(summary = "getFulfillmentRate")
     @GetMapping("/fulfillment-rate")
@@ -82,7 +82,7 @@ public class StatisticsController {
     }
 
     /**
-     * 库存风险汇�?
+     * ???????
      */
     @Operation(summary = "getStockRiskSummary")
     @GetMapping("/stock-risk")
@@ -93,7 +93,7 @@ public class StatisticsController {
     }
 
     /**
-     * 物资消耗Top
+     * ????Top
      */
     @Operation(summary = "getItemConsumptionTop")
     @GetMapping("/item-consumption")
@@ -107,7 +107,7 @@ public class StatisticsController {
     }
 
     /**
-     * 算法聚合对比统计
+     * ????????
      */
     @Operation(summary = "getAlgoCompareStats")
     @GetMapping("/algo-compare")
@@ -120,12 +120,12 @@ public class StatisticsController {
     }
 
     /**
-     * 需求激增预警列表（兼容前端 /statistics/demand-surge 调用�?     */
+     * ????????????? /statistics/demand-surge ????     */
     @Operation(summary = "getDemandSurgeWarnings")
     @GetMapping("/demand-surge")
     @PreAuthorize("hasAnyRole('ADMIN', 'WAREHOUSE')")
     public Result<java.util.List<WarningVO>> getDemandSurgeWarnings() {
-        // 仅返回激增类预警，默认取OPEN
+        // ????????????OPEN
         List<WarningVO> list = warningService.list("OPEN", "DEMAND_SURGE");
         return Result.success(list);
     }

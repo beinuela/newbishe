@@ -17,7 +17,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * 用户管理服务实现
+ * ????????
  */
 @Service
 @RequiredArgsConstructor
@@ -36,7 +36,7 @@ public class SysUserServiceImpl implements SysUserService {
     public UserVO getUserById(Long id) {
         SysUser user = userMapper.findById(id);
         if (user == null) {
-            throw new BizException(ErrorCode.BIZ_4005, "�û�������");
+            throw new BizException(ErrorCode.BIZ_4005, "?????????");
         }
         return convertToVO(user);
     }
@@ -44,9 +44,9 @@ public class SysUserServiceImpl implements SysUserService {
     @Override
     @Transactional
     public void createUser(UserDTO dto) {
-        // 检查用户名重复
+        // ???????
         if (userMapper.findByUsername(dto.getUsername()) != null) {
-            throw new BizException(ErrorCode.BIZ_4001, "用户名已存在");
+            throw new BizException(ErrorCode.BIZ_4001, "??????");
         }
 
         SysUser user = new SysUser();
@@ -55,13 +55,13 @@ public class SysUserServiceImpl implements SysUserService {
         user.setPhone(dto.getPhone());
         user.setStatus(dto.getStatus() != null ? dto.getStatus() : 1);
 
-        // 默认密码或输入密�?
+        // ??????????
         String password = dto.getPassword() != null ? dto.getPassword() : "123456";
         user.setPasswordHash(passwordEncoder.encode(password));
 
         userMapper.insert(user);
 
-        // 分配角色
+        // ????
         if (dto.getRoles() != null) {
             updateRoles(user.getId(), dto.getRoles());
         }
@@ -86,7 +86,7 @@ public class SysUserServiceImpl implements SysUserService {
 
         userMapper.update(user);
 
-        // 更新角色
+        // ????
         if (dto.getRoles() != null) {
             userMapper.deleteUserRolesByUserId(user.getId());
             updateRoles(user.getId(), dto.getRoles());

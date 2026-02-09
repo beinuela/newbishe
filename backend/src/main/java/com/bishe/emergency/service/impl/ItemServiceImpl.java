@@ -23,7 +23,7 @@ public class ItemServiceImpl implements ItemService {
 
     @Override
     public List<ItemVO> listItems(Long categoryId, String keyword) {
-        return itemMapper.findAll(categoryId, keyword);
+        return itemMapper.findInStock(categoryId, keyword);
     }
 
     @Override

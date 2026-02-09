@@ -1,9 +1,14 @@
-package com.bishe.emergency.service.impl;
+﻿﻿﻿﻿package com.bishe.emergency.service.impl;
 
 import com.bishe.emergency.domain.vo.DashboardVO;
+import com.bishe.emergency.domain.vo.DeliveryTaskVO;
 import com.bishe.emergency.domain.vo.RequestVO;
 import com.bishe.emergency.domain.vo.WarningVO;
-import com.bishe.emergency.mapper.*;
+import com.bishe.emergency.mapper.DeliveryMapper;
+import com.bishe.emergency.mapper.RequestMapper;
+import com.bishe.emergency.mapper.StatisticsMapper;
+import com.bishe.emergency.mapper.StockMapper;
+import com.bishe.emergency.mapper.WarningMapper;
 import com.bishe.emergency.service.DashboardService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -11,10 +16,13 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
 
 /**
- * 浠〃鏉挎湇鍔″疄鐜?
+ * 首页看板服务实现。
  */
 @Slf4j
 @Service
@@ -30,117 +38,168 @@ public class DashboardServiceImpl implements DashboardService {
     @Override
     public DashboardVO getDashboardStats() {
         DashboardVO vo = new DashboardVO();
+        vo.setPendingRequests(0);
+        vo.setTotalStock(0);
+        vo.setDeliveringTasks(0);
+        vo.setOpenWarnings(0);
+        vo.setActivities(new ArrayList<>());
+        vo.setRequestTrend(new ArrayList<>());
+        vo.setCategoryDistribution(new ArrayList<>());
 
-        // 1. 寰呭鐞嗛渶姹傛暟锛堝緟瀹℃壒鐘舵€侊級
-        List<RequestVO> pendingRequests = requestMapper.findByStatus("SUBMITTED");
-        vo.setPendingRequests(pendingRequests != null ? pendingRequests.size() : 0);
+        try {
+            List<RequestVO> pendingRequests = requestMapper.findByStatus("SUBMITTED");
+            vo.setPendingRequests(pendingRequests != null ? pendingRequests.size() : 0);
+        } catch (Exception e) {
+            log.warn("Load pending request count failed", e);
+        }
 
-        // 2. 搴撳瓨鎬婚噺
-        Integer totalStock = stockMapper.getTotalStock();
-        vo.setTotalStock(totalStock != null ? totalStock : 0);
+        try {
+            Integer totalStock = stockMapper.getTotalStock();
+            vo.setTotalStock(totalStock != null ? totalStock : 0);
+        } catch (Exception e) {
+            log.warn("Load total stock failed", e);
+        }
 
-        // 3. 閰嶉€佷腑浠诲姟鏁?
-        List<com.bishe.emergency.domain.vo.DeliveryTaskVO> deliveringTasks = deliveryMapper.findAll("STARTED", null);
-        vo.setDeliveringTasks(deliveringTasks != null ? deliveringTasks.size() : 0);
+        List<DeliveryTaskVO> deliveringTasks = findDeliveringTasksSafe();
+        vo.setDeliveringTasks(deliveringTasks.size());
 
-        // 4. 娲昏穬棰勮鏁?
-        List<WarningVO> openWarnings = warningMapper.findAll("OPEN", null);
-        vo.setOpenWarnings(openWarnings != null ? openWarnings.size() : 0);
+        List<WarningVO> openWarnings = findOpenWarningsSafe();
+        vo.setOpenWarnings(openWarnings.size());
 
-        // 5. 鏈€鏂板姩鎬?
-        vo.setActivities(getRecentActivities());
+        vo.setActivities(getRecentActivities(deliveringTasks, openWarnings));
 
-        // 6. 闇€姹傝秼鍔匡紙鐪熷疄鏁版嵁锛氭渶杩?澶╋級
-        vo.setRequestTrend(getRealTrend());
+        try {
+            vo.setRequestTrend(getRealTrend());
+        } catch (Exception e) {
+            log.warn("Load request trend failed", e);
+        }
 
-        // 7. 鐗╄祫鍒嗗竷锛堢湡瀹炴暟鎹級
-        vo.setCategoryDistribution(statisticsMapper.findCategoryDistribution());
+        try {
+            vo.setCategoryDistribution(statisticsMapper.findCategoryDistribution());
+        } catch (Exception e) {
+            log.warn("Load category distribution failed", e);
+        }
 
         return vo;
     }
 
     /**
-     * 鑾峰彇鐪熷疄瓒嬪娍鏁版嵁
+     * 获取近7日需求趋势。
      */
     private List<DashboardVO.TrendItem> getRealTrend() {
         List<Map<String, Object>> trendData = statisticsMapper.findDailyTrend(7);
         List<DashboardVO.TrendItem> result = new ArrayList<>();
+        if (trendData == null) {
+            return result;
+        }
 
-        // 杞崲鏍煎紡
-        if (trendData != null) {
-            for (Map<String, Object> map : trendData) {
-                DashboardVO.TrendItem item = new DashboardVO.TrendItem();
-                Object dateObj = map.get("date");
-                if (dateObj != null) {
-                    item.setDate(dateObj.toString());
-                }
-                item.setRequestCount(((Number) map.getOrDefault("requestCount", 0)).intValue());
-                item.setCompletedCount(((Number) map.getOrDefault("completedCount", 0)).intValue());
-                result.add(item);
+        for (Map<String, Object> map : trendData) {
+            DashboardVO.TrendItem item = new DashboardVO.TrendItem();
+            Object dateObj = map.get("date");
+            if (dateObj != null) {
+                item.setDate(dateObj.toString());
             }
+            item.setRequestCount(toInt(map.get("requestCount")));
+            item.setCompletedCount(toInt(map.get("completedCount")));
+            result.add(item);
         }
         return result;
     }
 
     /**
-     * 鑾峰彇鏈€鏂板姩鎬?
+     * 获取最近动态。
      */
-    private List<DashboardVO.ActivityItem> getRecentActivities() {
+    private List<DashboardVO.ActivityItem> getRecentActivities(List<DeliveryTaskVO> deliveringTasks,
+            List<WarningVO> openWarnings) {
         List<DashboardVO.ActivityItem> activities = new ArrayList<>();
         DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("HH:mm");
         DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("MM-dd HH:mm");
-        LocalDateTime now = LocalDateTime.now();
-        LocalDateTime today = now.toLocalDate().atStartOfDay();
+        LocalDateTime today = LocalDateTime.now().toLocalDate().atStartOfDay();
 
-        // 最近关闭的需求
-        List<RequestVO> closedRequests = requestMapper.findByStatus("CLOSED");
-        if (closedRequests != null) {
-            for (RequestVO req : closedRequests) {
-                if (req.getClosedAt() != null) {
-                    String time = formatActivityTime(req.getClosedAt(), today, timeFormatter, dateFormatter);
-                    activities.add(new DashboardVO.ActivityItem(time, "需求单 #" + req.getId() + " 已完成", "REQUEST",
-                            req.getClosedAt()));
+        try {
+            List<RequestVO> closedRequests = requestMapper.findByStatus("CLOSED");
+            if (closedRequests != null) {
+                for (RequestVO req : closedRequests) {
+                    if (req.getClosedAt() != null) {
+                        String time = formatActivityTime(req.getClosedAt(), today, timeFormatter, dateFormatter);
+                        activities.add(new DashboardVO.ActivityItem(
+                                time,
+                                "需求单 #" + req.getId() + " 已完成",
+                                "REQUEST",
+                                req.getClosedAt()));
+                    }
                 }
             }
+        } catch (Exception e) {
+            log.warn("Load closed requests for activities failed", e);
         }
 
-        // 配送中
-        List<com.bishe.emergency.domain.vo.DeliveryTaskVO> deliveringTasks = deliveryMapper.findAll("STARTED", null);
         if (deliveringTasks != null) {
-            for (com.bishe.emergency.domain.vo.DeliveryTaskVO task : deliveringTasks) {
+            for (DeliveryTaskVO task : deliveringTasks) {
                 if (task.getStartedAt() != null) {
                     String time = formatActivityTime(task.getStartedAt(), today, timeFormatter, dateFormatter);
-                    activities.add(new DashboardVO.ActivityItem(time, "任务 #" + task.getRequestId() + " 正在配送",
-                            "DELIVERY", task.getStartedAt()));
+                    activities.add(new DashboardVO.ActivityItem(
+                            time,
+                            "任务 #" + task.getRequestId() + " 正在配送",
+                            "DELIVERY",
+                            task.getStartedAt()));
                 }
             }
         }
 
-        // 棰勮
-        List<WarningVO> openWarnings = warningMapper.findAll("OPEN", null);
         if (openWarnings != null) {
-            for (WarningVO w : openWarnings) {
-                String time = formatActivityTime(w.getCreatedAt(), today, timeFormatter, dateFormatter);
-                activities.add(new DashboardVO.ActivityItem(time, "寮曞彂棰勮: " + w.getMessage(), "WARNING",
-                        w.getCreatedAt()));
+            for (WarningVO warning : openWarnings) {
+                if (warning.getCreatedAt() != null) {
+                    String time = formatActivityTime(warning.getCreatedAt(), today, timeFormatter, dateFormatter);
+                    activities.add(new DashboardVO.ActivityItem(
+                            time,
+                            "触发预警: " + warning.getMessage(),
+                            "WARNING",
+                            warning.getCreatedAt()));
+                }
             }
         }
 
-        activities.sort((a, b) -> b.getSortTime().compareTo(a.getSortTime()));
+        activities.sort(Comparator.comparing(DashboardVO.ActivityItem::getSortTime,
+                Comparator.nullsLast(Comparator.naturalOrder())).reversed());
         return activities.size() > 10 ? activities.subList(0, 10) : activities;
     }
 
-    /**
-     * 鏍煎紡鍖栨椿鍔ㄦ椂闂?
-     */
     private String formatActivityTime(LocalDateTime dateTime, LocalDateTime today,
             DateTimeFormatter timeFormatter, DateTimeFormatter dateFormatter) {
         if (dateTime.toLocalDate().equals(today.toLocalDate())) {
             return dateTime.format(timeFormatter);
-        } else if (dateTime.toLocalDate().equals(today.toLocalDate().minusDays(1))) {
-            return "昨天 " + dateTime.format(timeFormatter);
-        } else {
-            return dateTime.format(dateFormatter);
         }
+        if (dateTime.toLocalDate().equals(today.toLocalDate().minusDays(1))) {
+            return "昨天 " + dateTime.format(timeFormatter);
+        }
+        return dateTime.format(dateFormatter);
+    }
+
+    private List<DeliveryTaskVO> findDeliveringTasksSafe() {
+        try {
+            List<DeliveryTaskVO> tasks = deliveryMapper.findAll("STARTED", null);
+            return tasks != null ? tasks : new ArrayList<>();
+        } catch (Exception e) {
+            log.warn("Load delivering tasks failed, fallback to empty list", e);
+            return new ArrayList<>();
+        }
+    }
+
+    private List<WarningVO> findOpenWarningsSafe() {
+        try {
+            List<WarningVO> warnings = warningMapper.findAll("OPEN", null);
+            return warnings != null ? warnings : new ArrayList<>();
+        } catch (Exception e) {
+            log.warn("Load open warnings failed, fallback to empty list", e);
+            return new ArrayList<>();
+        }
+    }
+
+    private int toInt(Object value) {
+        if (value instanceof Number) {
+            return ((Number) value).intValue();
+        }
+        return 0;
     }
 }

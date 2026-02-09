@@ -13,12 +13,56 @@ CREATE TABLE IF NOT EXISTS vehicle (
   KEY idx_vehicle_wh_status (warehouse_id, status)
 ) ENGINE=InnoDB COMMENT='配送车辆';
 
-ALTER TABLE delivery_task
-  ADD COLUMN IF NOT EXISTS vehicle_id BIGINT NULL AFTER courier_id,
-  ADD COLUMN IF NOT EXISTS planned_load INT NULL DEFAULT 0 AFTER planned_eta_min;
+SET @ddl = (
+  SELECT IF(
+    EXISTS(
+      SELECT 1
+      FROM information_schema.COLUMNS
+      WHERE TABLE_SCHEMA = DATABASE()
+        AND TABLE_NAME = 'delivery_task'
+        AND COLUMN_NAME = 'vehicle_id'
+    ),
+    'SELECT 1',
+    'ALTER TABLE delivery_task ADD COLUMN vehicle_id BIGINT NULL AFTER courier_id'
+  )
+);
+PREPARE stmt FROM @ddl;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
 
-ALTER TABLE delivery_task
-  ADD INDEX idx_delivery_task_vehicle (vehicle_id);
+SET @ddl = (
+  SELECT IF(
+    EXISTS(
+      SELECT 1
+      FROM information_schema.COLUMNS
+      WHERE TABLE_SCHEMA = DATABASE()
+        AND TABLE_NAME = 'delivery_task'
+        AND COLUMN_NAME = 'planned_load'
+    ),
+    'SELECT 1',
+    'ALTER TABLE delivery_task ADD COLUMN planned_load INT NULL DEFAULT 0 AFTER planned_eta_min'
+  )
+);
+PREPARE stmt FROM @ddl;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
+SET @ddl = (
+  SELECT IF(
+    EXISTS(
+      SELECT 1
+      FROM information_schema.STATISTICS
+      WHERE TABLE_SCHEMA = DATABASE()
+        AND TABLE_NAME = 'delivery_task'
+        AND INDEX_NAME = 'idx_delivery_task_vehicle'
+    ),
+    'SELECT 1',
+    'ALTER TABLE delivery_task ADD INDEX idx_delivery_task_vehicle (vehicle_id)'
+  )
+);
+PREPARE stmt FROM @ddl;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
 
 INSERT INTO vehicle (warehouse_id, name, plate_no, capacity, status)
 SELECT 1, '中型厢式车A', '豫A-EM001', 300, 1

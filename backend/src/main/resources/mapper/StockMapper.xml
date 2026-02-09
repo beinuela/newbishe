@@ -12,6 +12,8 @@
         JOIN item_batch b ON b.id = s.item_batch_id
         JOIN item i ON i.id = b.item_id
         WHERE 1=1
+          AND i.status = 1
+          AND s.qty_available > 0
         <if test="warehouseId != null">
             AND s.warehouse_id = #{warehouseId}
         </if>

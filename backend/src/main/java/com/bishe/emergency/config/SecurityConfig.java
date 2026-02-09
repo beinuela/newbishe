@@ -26,7 +26,7 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Spring Security閰嶇�?
+ * Spring Security????
  */
 @Configuration
 @EnableWebSecurity
@@ -40,29 +40,29 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-                // 绂佺敤CSRF锛圝WT鏃犵姸鎬侊級
+                // ???CSRF??WT??????
                 .csrf().disable()
-                // 鍚敤CORS
+                // ???CORS
                 .cors().and()
-                // 鏃犵姸鎬丼ession
+                // ?????ession
                 .sessionManagement()
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 .and()
-                // 閰嶇疆璇锋眰鎺堟�?
+                // ??????????
                 .authorizeHttpRequests(auth -> auth
-                        // 鏀捐鐧诲綍鎺ュ彛
+                        // ?????????
                         .antMatchers("/api/auth/**").permitAll()
-                        // 鏀捐璋冭瘯鎺ュ彛锛堜复鏃讹級
+                        // ???????????????
                         .antMatchers("/api/debug/**").permitAll()
-                        // 鏀捐闈欐€佽祫婧?
+                        // ??????????
                         .antMatchers("/", "/favicon.ico", "/**/*.html", "/**/*.css", "/**/*.js").permitAll()
-                        // 鏀捐Swagger锛堝鏋滀娇鐢級
+                        // ???Swagger?????????
                         .antMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
-                        // OPTIONS璇锋眰鏀捐
+                        // OPTIONS??????
                         .antMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        // 鍏朵粬璇锋眰闇€瑕佽璇?
+                        // ?????????????
                         .anyRequest().authenticated())
-                // 寮傚父澶勭悊
+                // ??????
                 .exceptionHandling()
                 .authenticationEntryPoint((request, response, authException) -> {
                     GlobalExceptionHandler.writeJsonResponse(response, 401,
@@ -73,7 +73,7 @@ public class SecurityConfig {
                             Result.error(ErrorCode.AUTH_403));
                 })
                 .and()
-                // 娣诲姞JWT杩囨护鍣?
+                // ???JWT?????
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();

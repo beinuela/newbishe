@@ -67,16 +67,8 @@ public class StockController {
             @RequestParam(defaultValue = "1") Integer pageNum,
             @RequestParam(defaultValue = "10") Integer pageSize,
             @AuthenticationPrincipal UserDetails userDetails) {
-        SysUser user = userMapper.findByUsername(userDetails.getUsername());
-        List<String> roles = userMapper.findRoleCodesByUserId(user.getId());
-        boolean requesterOnly = roles.contains("REQUESTER")
-                && !roles.contains("WAREHOUSE")
-                && !roles.contains("ADMIN");
-
         PageHelper.startPage(pageNum, pageSize);
-        List<ItemVO> list = requesterOnly
-                ? itemMapper.findInStock(categoryId, keyword)
-                : itemMapper.findAll(categoryId, keyword);
+        List<ItemVO> list = itemMapper.findInStock(categoryId, keyword);
         return Result.success(PageResult.of(list));
     }
 

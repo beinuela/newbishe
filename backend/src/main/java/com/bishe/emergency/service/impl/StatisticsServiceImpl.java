@@ -24,7 +24,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * 统计服务实现
+ * ??????
  */
 @Slf4j
 @Service
@@ -54,15 +54,15 @@ public class StatisticsServiceImpl implements StatisticsService {
             return vo;
         }
 
-        // 计算平均�?
+        // ??????
         double avg = durations.stream().mapToInt(Integer::intValue).average().orElse(0);
         vo.setAvgMinutes((int) Math.round(avg));
 
-        // 计算中位�?(P50)
+        // ??????(P50)
         int p50Index = durations.size() / 2;
         vo.setP50Minutes(durations.get(p50Index));
 
-        // 计算 P90
+        // ?? P90
         int p90Index = (int) Math.ceil(durations.size() * 0.9) - 1;
         vo.setP90Minutes(durations.get(Math.min(p90Index, durations.size() - 1)));
 
@@ -81,7 +81,7 @@ public class StatisticsServiceImpl implements StatisticsService {
         vo.setTotalOutQty(totalOut != null ? totalOut : 0);
         vo.setExpiringBatchCount(expiringBatches != null ? expiringBatches : 0);
 
-        // 计算消耗率
+        // ?????
         if (vo.getTotalOutQty() > 0) {
             BigDecimal rate = BigDecimal.valueOf(vo.getExpiringOutQty())
                     .multiply(BigDecimal.valueOf(100))
@@ -96,13 +96,13 @@ public class StatisticsServiceImpl implements StatisticsService {
 
     @Override
     public List<CourierRecommendVO> recommendCouriers(Long taskId) {
-        // 1. 获取配送任务信�?
+        // 1. ?????????
         DeliveryTask task = deliveryMapper.findById(taskId);
         if (task == null) {
             return Collections.emptyList();
         }
 
-        // 2. 获取需求单关联的目的地坐标
+        // 2. ?????????????
         Request request = requestMapper.findById(task.getRequestId());
         Location destLocation = warehouseMapper.findLocationById(request.getRequesterLocationId());
 
@@ -115,10 +115,10 @@ public class StatisticsServiceImpl implements StatisticsService {
                 })
                 .collect(Collectors.toList());
 
-        // 4. 计算每个配送员的评�?
+        // 4. ???????????
         List<CourierRecommendVO> recommendations = new ArrayList<>();
 
-        // 获取默认仓库坐标（用于距离计算的退化方案）
+        // ?????????????????????
         List<Warehouse> warehouses = warehouseMapper.findAll();
         Warehouse defaultWarehouse = warehouses.isEmpty() ? null : warehouses.get(0);
 
@@ -127,11 +127,11 @@ public class StatisticsServiceImpl implements StatisticsService {
             vo.setCourierId(courier.getId());
             vo.setName(courier.getRealName());
 
-            // 计算待处理任务数
+            // ????????
             Integer pendingCount = statisticsMapper.countPendingTasks(courier.getId());
             vo.setPendingCount(pendingCount != null ? pendingCount : 0);
 
-            // 计算距离（退化方案：使用默认仓库到目的地距离�?
+            // ????????????????????????
             double distanceKm = 0;
             if (defaultWarehouse != null && destLocation != null) {
                 Location whLocation = warehouseMapper.findLocationByWarehouseId(defaultWarehouse.getId());
@@ -145,9 +145,9 @@ public class StatisticsServiceImpl implements StatisticsService {
             }
             vo.setDistanceKm(Math.round(distanceKm * 100.0) / 100.0);
 
-            // 计算位置新鲜度评�?
-            int locationAgeMin = 999; // 默认值表示无位置数据
-            double freshScore = 0.4; // 默认退化评�?
+            // ??????????
+            int locationAgeMin = 999; // ??????????
+            double freshScore = 0.4; // ???????
             CourierLocation cl = userMapper.findCourierLocation(courier.getId());
             if (cl != null && cl.getUpdatedAt() != null) {
                 long minutes = java.time.Duration.between(cl.getUpdatedAt(), java.time.LocalDateTime.now()).toMinutes();
@@ -162,35 +162,35 @@ public class StatisticsServiceImpl implements StatisticsService {
             }
             vo.setLocationAgeMin(locationAgeMin);
 
-            // 评分公式：score = 0.55 * 距离得分 + 0.35 * 工作量得�?+ 0.10 * 位置新鲜�?
+            // ?????score = 0.55 * ???? + 0.35 * ??????+ 0.10 * ??????
             double distanceScore = 1.0 / (1.0 + distanceKm);
             double workloadScore = 1.0 / (1.0 + vo.getPendingCount());
             double score = (0.55 * distanceScore + 0.35 * workloadScore + 0.10 * freshScore) * 100;
             vo.setScore(Math.round(score * 10.0) / 10.0);
 
-            // �����Ƽ�����
+            // ???????????
             List<String> reasons = new ArrayList<>();
             if (vo.getPendingCount() == 0) {
-                reasons.add("��ǰ�޴���������");
+                reasons.add("??????????????");
             } else if (vo.getPendingCount() <= 2) {
-                reasons.add("��������С");
+                reasons.add("?????????");
             }
             if (distanceKm < 3) {
-                reasons.add("����Ͻ�");
+                reasons.add("??????");
             }
             if (locationAgeMin <= 10) {
-                reasons.add("λ�ø��¼�ʱ");
+                reasons.add("????????");
             } else if (locationAgeMin >= 999) {
-                reasons.add("ȱ��λ�����ݣ��������������Ƽ�");
+                reasons.add("??????????????????????????");
             } else if (locationAgeMin > 30) {
-                reasons.add("λ�ø���ʱ��Ͼɣ��ѽ�Ȩ");
+                reasons.add("????????????????");
             }
             vo.setReasons(reasons);
 
             recommendations.add(vo);
         }
 
-        // 5. 按评分降序排序，返回 Top 5
+        // 5. ?????????? Top 5
         return recommendations.stream()
                 .sorted(Comparator.comparingDouble(CourierRecommendVO::getScore).reversed())
                 .limit(5)
@@ -199,19 +199,19 @@ public class StatisticsServiceImpl implements StatisticsService {
 
     @Override
     public JobExecutionStatVO detectDemandSurge() {
-        log.info("开始检测需求激�?..");
+        log.info("?????????..");
 
         LocalDate today = LocalDate.now();
         LocalDate recentStart = today.minusDays(3);
         LocalDate prevStart = today.minusDays(6);
         LocalDate prevEnd = today.minusDays(3);
 
-        // 最�?天需求量
+        // ???????
         List<Map<String, Object>> recentData = statisticsMapper.sumRequestQtyByItem(recentStart, today);
-        // �?天需求量
+        // ??????
         List<Map<String, Object>> prevData = statisticsMapper.sumRequestQtyByItem(prevStart, prevEnd);
 
-        // 转换�?Map 方便查询
+        // ????Map ????
         Map<Long, Long> prevMap = prevData.stream()
                 .collect(Collectors.toMap(
                         m -> ((Number) m.get("itemId")).longValue(),
@@ -223,18 +223,18 @@ public class StatisticsServiceImpl implements StatisticsService {
             Long recentQty = ((Number) recent.get("totalQty")).longValue();
             Long prevQty = prevMap.getOrDefault(itemId, 0L);
 
-            // 计算激增率
+            // ?????
             double surgeRate = prevQty > 0 ? (double) (recentQty - prevQty) / prevQty : 0;
 
-            // 触发条件：surge_rate >= 50% �?recentQty >= 20
+            // ?????surge_rate >= 50% ??recentQty >= 20
             if (surgeRate >= 0.5 && recentQty >= 20) {
                 String uniqKey = "DEMAND_SURGE_" + itemId + "_" + today;
 
-                // 检查是否已存在
+                // ???????
                 Warning existing = warningMapper.findByUniqKeyAndStatus(uniqKey, "OPEN");
                 if (existing == null) {
                     Item item = itemMapper.findById(itemId);
-                    String itemName = item != null ? item.getName() : "物资#" + itemId;
+                    String itemName = item != null ? item.getName() : "??#" + itemId;
 
                     Warning warning = new Warning();
                     warning.setType("DEMAND_SURGE");
@@ -267,7 +267,7 @@ public class StatisticsServiceImpl implements StatisticsService {
         vo.setStartDate(startDate);
         vo.setEndDate(endDate);
 
-        // 查询已完成订单的满足�?
+        // ????????????
         Map<String, Object> stats = statisticsMapper.findFulfillmentStats(startDate, endDate);
         if (stats != null) {
             vo.setTotalRequested(
@@ -284,7 +284,7 @@ public class StatisticsServiceImpl implements StatisticsService {
             vo.setTotalOrders(0);
         }
 
-        // 计算满足�?
+        // ??????
         if (vo.getTotalRequested() > 0) {
             BigDecimal rate = BigDecimal.valueOf(vo.getTotalDelivered())
                     .multiply(BigDecimal.valueOf(100))
@@ -302,7 +302,7 @@ public class StatisticsServiceImpl implements StatisticsService {
         StockRiskSummaryVO vo = new StockRiskSummaryVO();
         List<StockRiskSummaryVO.StockRiskItem> items = new ArrayList<>();
 
-        // 查询每个物资的库存汇�?
+        // ????????????
         List<Map<String, Object>> stockData = statisticsMapper.findStockRiskData();
         int highRisk = 0, mediumRisk = 0, normal = 0;
 
@@ -318,24 +318,24 @@ public class StatisticsServiceImpl implements StatisticsService {
             item.setExpiringBatchCount(
                     row.get("expiringCount") != null ? ((Number) row.get("expiringCount")).intValue() : 0);
 
-            // 判断风险等级
+            // ??????
             if (item.getSafetyStock() > 0) {
                 if (item.getAvailableTotal() < item.getSafetyStock() / 2) {
                     item.setRiskLevel("HIGH");
-                    item.setRiskMessage("库存严重不足");
+                    item.setRiskMessage("??????");
                     highRisk++;
                 } else if (item.getAvailableTotal() < item.getSafetyStock()) {
                     item.setRiskLevel("MEDIUM");
-                    item.setRiskMessage("库存低于安全库存");
+                    item.setRiskMessage("????????");
                     mediumRisk++;
                 } else {
                     item.setRiskLevel("LOW");
-                    item.setRiskMessage("库存正常");
+                    item.setRiskMessage("????");
                     normal++;
                 }
             } else {
                 item.setRiskLevel("LOW");
-                item.setRiskMessage("库存正常");
+                item.setRiskMessage("????");
                 normal++;
             }
 
@@ -374,7 +374,7 @@ public class StatisticsServiceImpl implements StatisticsService {
     public Map<String, Object> getAlgoCompareStats(LocalDate startDate, LocalDate endDate) {
         Map<String, Object> result = new HashMap<>();
 
-        // 从evaluation_run表聚合各算法的指�?
+        // ?evaluation_run??????????
         List<Map<String, Object>> algoStats = statisticsMapper.findAlgoCompareStats(startDate, endDate);
 
         List<Map<String, Object>> comparison = new ArrayList<>();
